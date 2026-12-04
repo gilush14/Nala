@@ -247,8 +247,12 @@
         <button type="button" id="prevDayBtn" class="btn-bouncy px-3 py-1.5 rounded-xl bg-[#FFF7EB] border border-[#F5DFC2] text-xs font-bold text-[#B45309]">
           ◀ יום קודם
         </button>
-        <div class="flex items-center gap-2 min-w-0">
-          <input type="date" id="datePickerInput" class="text-xs font-extrabold text-[#2D241E] bg-transparent border-0 text-center cursor-pointer focus:outline-none" aria-label="בחירת תאריך" />
+        <div class="flex items-center gap-2 min-w-0 relative">
+          <label for="datePickerInput" class="relative cursor-pointer flex items-center gap-1 px-2 py-1 rounded-xl hover:bg-[#FFF7EB]">
+            <span class="text-xs font-extrabold text-[#2D241E]" id="hebrewDateLabel">היום • 04 בדצמבר</span>
+            <span class="text-xs" aria-hidden="true">📅</span>
+            <input type="date" id="datePickerInput" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" aria-label="בחירת תאריך" />
+          </label>
           <button type="button" id="jumpTodayBtn" class="hidden btn-bouncy text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#5CA9FF] text-white">
             היום
           </button>
@@ -541,7 +545,30 @@
     let db = null;
     let sharedDocRef = null;
 
+    function getSavedUserId() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const fromUrl = params.get('u');
+        if (fromUrl && FAMILY.some(f => f.id === fromUrl)) return fromUrl;
+      } catch (e) {}
+      try {
+        const ls = localStorage.getItem('nala_active_user_v1');
+        if (ls && FAMILY.some(f => f.id === ls)) return ls;
+      } catch (e) {}
+      try {
+        const m = document.cookie.match(/(?:^|; )nala_user=([^;]+)/);
+        if (m && FAMILY.some(f => f.id === m[1])) return m[1];
+      } catch (e) {}
+      return null;
+    }
+
+    function persistActiveUser(id) {
+      try { localStorage.setItem('nala_active_user_v1', id); } catch (e) {}
+      try { document.cookie = 'nala_user=' + encodeURIComponent(id) + '; max-age=31536000; path=/; SameSite=Lax'; } catch (e) {}
+    }
+
     function loadState() {
+      const savedUser = getSavedUserId();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -549,10 +576,13 @@
           const merged = { ...DEFAULT_STATE, ...parsed };
           if (!merged.days) merged.days = {};
           if (!merged.selectedDate) merged.selectedDate = localDateKey();
+          if (savedUser) merged.activeUserId = savedUser;
           return merged;
         }
       } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      const def = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      if (savedUser) def.activeUserId = savedUser;
+      return def;
     }
 
     function getDayData(dateKey = state.selectedDate) {
@@ -811,6 +841,7 @@
       wrap.querySelectorAll('button[data-user-id]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.activeUserId = btn.dataset.userId;
+          persistActiveUser(state.activeUserId);
           playChime('pop');
           saveState(true);
           renderFamilySwitcher();
@@ -1124,13 +1155,29 @@
       if (vetLbl) vetLbl.textContent = `${ageText} • נולדה 09.10.2026`;
     }
 
+    function formatHebrewDate(dateStr) {
+      const todayStr = localDateKey();
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const yest = new Date();
+      yest.setDate(yest.getDate() - 1);
+      const months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+      const days = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+      const datePart = `${d} ב${months[m - 1]}`;
+      if (dateStr === todayStr) return `היום • ${datePart}`;
+      if (dateStr === localDateKey(yest)) return `אתמול • ${datePart}`;
+      return `יום ${days[dt.getDay()]} • ${datePart}`;
+    }
+
     function renderDateBar() {
       const todayStr = localDateKey();
       const picker = document.getElementById('datePickerInput');
+      const lbl = document.getElementById('hebrewDateLabel');
       const jumpBtn = document.getElementById('jumpTodayBtn');
       const nextBtn = document.getElementById('nextDayBtn');
       picker.value = state.selectedDate;
       picker.max = todayStr;
+      if (lbl) lbl.textContent = formatHebrewDate(state.selectedDate);
       const isToday = state.selectedDate === todayStr;
       jumpBtn.classList.toggle('hidden', isToday);
       nextBtn.disabled = isToday;
