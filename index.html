@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="נלה 🐾" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <link rel="icon" type="image/png" href="apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="nala-icon-v2.png" />
+  <link rel="icon" type="image/png" href="nala-icon-v2.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -347,6 +347,27 @@
         </div>
       </section>
 
+      <!-- Sleep Card -->
+      <section class="card-soft rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-[#2D241E] flex items-center gap-1.5">
+              <span>😴 שינה ומנוחה</span>
+            </h2>
+            <p class="text-xs text-[#8C735B]" id="sleepStatusText">נלה ערה כרגע</p>
+          </div>
+          <span id="sleepStatusBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309]">ערה 🐶</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="sleepBtn" class="btn-bouncy py-2.5 px-3 rounded-2xl bg-[#6366F1] hover:bg-[#4F46E5] text-white font-bold text-sm shadow-sm">
+            😴 הלכה לישון
+          </button>
+          <button type="button" id="wakeBtn" class="btn-bouncy py-2.5 px-3 rounded-2xl bg-[#F59E0B] hover:bg-[#D97706] text-white font-bold text-sm shadow-sm">
+            ☀️ קמה משינה
+          </button>
+        </div>
+      </section>
+
       <!-- Today's Timeline -->
       <section class="card-soft rounded-3xl p-4">
         <div class="flex items-center justify-between mb-3">
@@ -503,6 +524,8 @@
       selectedDate: localDateKey(),
       soundEnabled: true,
       ntfyTopic: '',
+      sleepStartTs: null,
+      sleepStartTime: '',
       days: {},
       vet: {
         doctor: 'דר׳ פצ׳ו',
@@ -596,6 +619,8 @@
     function getSharedPayload() {
       return {
         ntfyTopic: state.ntfyTopic || '',
+        sleepStartTs: state.sleepStartTs || null,
+        sleepStartTime: state.sleepStartTime || '',
         days: state.days,
         vet: state.vet,
         insurance: state.insurance,
@@ -661,6 +686,8 @@
             }
             const prevTopTs = getDayData(localDateKey()).events[0]?.ts || 0;
             if (typeof data.ntfyTopic === 'string') state.ntfyTopic = data.ntfyTopic;
+            state.sleepStartTs = data.sleepStartTs || null;
+            state.sleepStartTime = data.sleepStartTime || '';
             if (data.vet) state.vet = data.vet;
             if (data.insurance) state.insurance = data.insurance;
             if (Array.isArray(data.vaccines)) state.vaccines = data.vaccines;
@@ -905,6 +932,25 @@
       });
     }
 
+    function renderSleepSection() {
+      const badge = document.getElementById('sleepStatusBadge');
+      const txt = document.getElementById('sleepStatusText');
+      if (!badge || !txt) return;
+      if (state.sleepStartTs) {
+        badge.textContent = 'ישנה 😴';
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-[#E0E7FF] text-[#4338CA]';
+        const mins = Math.max(0, Math.floor((Date.now() - state.sleepStartTs) / 60000));
+        const dur = mins < 60 ? `${mins} דקות` : `${Math.floor(mins / 60)} שעות ו־${mins % 60} דק׳`;
+        txt.textContent = `נרדמה ב־${state.sleepStartTime} (ישנה ${dur})`;
+      } else {
+        badge.textContent = 'ערה 🐶';
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309]';
+        const day = getDayData();
+        const lastWake = day.events.find(e => e.type === 'wake');
+        txt.textContent = lastWake ? `קמה לאחרונה ב־${lastWake.time} (${lastWake.detail})` : 'נלה ערה כרגע';
+      }
+    }
+
     function renderPottyAndTimeline() {
       const day = getDayData();
       const peeEvents = day.events.filter(e => e.type === 'pee');
@@ -943,7 +989,7 @@
         return;
       }
 
-      const iconMap = { food: '🍽️', water: '💧', pee: '🌳', poop: '💩', vet: '🩺' };
+      const iconMap = { food: '🍽️', water: '💧', pee: '🌳', poop: '💩', vet: '🩺', sleep: '😴', wake: '☀️' };
       list.innerHTML = day.events.map(ev => {
         const u = getUser(ev.userId);
         return `
@@ -1199,6 +1245,7 @@
       renderDateBar();
       renderFamilySwitcher();
       renderFoodSection();
+      renderSleepSection();
       renderPottyAndTimeline();
       renderVetTab();
       renderFamilyTab();
@@ -1240,6 +1287,30 @@
     document.getElementById('nalaPhotoBtn').addEventListener('click', () => {
       playChime('pop');
       triggerMascotReaction('happy', 'וואף! זו התמונה שלי עם הצעצוע הוורוד 🎀');
+    });
+
+    document.getElementById('sleepBtn').addEventListener('click', () => {
+      const user = getUser(state.activeUserId);
+      state.sleepStartTs = Date.now();
+      state.sleepStartTime = nowTimeStr();
+      playChime('pop');
+      triggerMascotReaction('happy', `ששש... ${user.name} השכיב/ה את נלה לישון 💤`);
+      addEvent('sleep', 'הלכה לישון', `נרדמה ב־${state.sleepStartTime}`);
+    });
+
+    document.getElementById('wakeBtn').addEventListener('click', () => {
+      const user = getUser(state.activeUserId);
+      let detail = 'התעוררה מלאת אנרגיה!';
+      if (state.sleepStartTs) {
+        const mins = Math.max(1, Math.floor((Date.now() - state.sleepStartTs) / 60000));
+        detail = mins < 60 ? `ישנה ${mins} דקות` : `ישנה ${Math.floor(mins / 60)} שעות ו־${mins % 60} דק׳`;
+      }
+      state.sleepStartTs = null;
+      state.sleepStartTime = '';
+      playChime('success');
+      fireConfetti();
+      triggerMascotReaction('happy', `בוקר טוב! ${user.name} דיווח/ה שנלה קמה ☀️🐾`);
+      addEvent('wake', 'קמה משינה', detail);
     });
 
     document.getElementById('waterBtn').addEventListener('click', () => {
