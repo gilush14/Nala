@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>נלה 🐾 היומן המשפחתי</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="נלה 🐾" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -425,6 +430,21 @@
       </section>
 
       <section class="card-soft rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="text-base font-extrabold text-[#2D241E]">🔔 התראות Push לטלפון (ntfy)</h2>
+          <span id="ntfyBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#64748B]">לא מוגדר</span>
+        </div>
+        <p class="text-xs text-[#8C735B] mb-3">התקינו את אפליקציית <b>ntfy</b> בטלפונים, בחרו שם ערוץ סודי למשפחה והירשמו אליו — ותקבלו התראה בכל האכלה, פיפי, קקי או ביקור וטרינר.</p>
+        <div class="flex gap-2 mb-2">
+          <input id="ntfyTopicInput" type="text" placeholder="למשל: nala-gil-family-2026" class="flex-1 rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-xs font-semibold bg-white" dir="ltr" />
+          <button type="button" id="saveNtfyBtn" class="btn-bouncy px-4 py-2 rounded-xl bg-[#E8995E] text-white text-xs font-bold">שמירה</button>
+        </div>
+        <button type="button" id="testNtfyBtn" class="btn-bouncy w-full py-2 rounded-xl bg-[#FFF7EB] border border-[#F5DFC2] text-[#B45309] text-xs font-bold">
+          🔔 שליחת התראת בדיקה
+        </button>
+      </section>
+
+      <section class="card-soft rounded-3xl p-4">
         <h2 class="text-base font-extrabold text-[#2D241E] mb-2">📲 סיכום מהיר לוואטסאפ המשפחתי</h2>
         <p class="text-xs text-[#8C735B] mb-3">העתיקו בלחיצה אחת כדי לעדכן את יוליה, בל וליאו:</p>
         <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3 text-xs text-[#334155] whitespace-pre-line font-medium mb-3" id="whatsappPreview"></div>
@@ -478,6 +498,7 @@
       activeTab: 'today',
       selectedDate: localDateKey(),
       soundEnabled: true,
+      ntfyTopic: '',
       days: {},
       vet: {
         doctor: 'דר׳ פצ׳ו',
@@ -544,6 +565,7 @@
 
     function getSharedPayload() {
       return {
+        ntfyTopic: state.ntfyTopic || '',
         days: state.days,
         vet: state.vet,
         insurance: state.insurance,
@@ -607,9 +629,17 @@
                 events: Array.isArray(data.events) ? data.events : []
               };
             }
+            const prevTopTs = getDayData(localDateKey()).events[0]?.ts || 0;
+            if (typeof data.ntfyTopic === 'string') state.ntfyTopic = data.ntfyTopic;
             if (data.vet) state.vet = data.vet;
             if (data.insurance) state.insurance = data.insurance;
             if (Array.isArray(data.vaccines)) state.vaccines = data.vaccines;
+            const newTop = getDayData(localDateKey()).events[0];
+            if (newTop && newTop.ts > prevTopTs && prevTopTs > 0 && newTop.userId !== state.activeUserId) {
+              const u = getUser(newTop.userId);
+              playChime('pop');
+              showToast(`${u.emoji} ${u.name}: ${newTop.label} (${newTop.detail})`);
+            }
             saveState(true);
             renderAll();
           } else {
@@ -721,6 +751,19 @@
       });
       saveState();
       renderAll();
+      sendNtfyPush(`${user.name}: ${label} — ${detail}`);
+    }
+
+    function sendNtfyPush(message) {
+      const topic = (state.ntfyTopic || '').trim();
+      if (!topic) return;
+      try {
+        fetch('https://ntfy.sh/' + encodeURIComponent(topic), {
+          method: 'POST',
+          headers: { 'Title': 'Nala Puppy App' },
+          body: message
+        }).catch(() => {});
+      } catch (e) {}
     }
 
     function totalFoodGrams(dateKey = state.selectedDate) {
@@ -1006,6 +1049,21 @@
         `🩺 תור וטרינר: ${state.vet.doctor} (${state.vet.completed ? 'בוצע ✅' : 'היום'})`
       ].join('\n');
       document.getElementById('whatsappPreview').textContent = summary;
+
+      const ntfyInput = document.getElementById('ntfyTopicInput');
+      const ntfyBadge = document.getElementById('ntfyBadge');
+      if (ntfyInput && document.activeElement !== ntfyInput) {
+        ntfyInput.value = state.ntfyTopic || '';
+      }
+      if (ntfyBadge) {
+        if (state.ntfyTopic) {
+          ntfyBadge.textContent = 'פעיל 🔔';
+          ntfyBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D]';
+        } else {
+          ntfyBadge.textContent = 'לא מוגדר';
+          ntfyBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#64748B]';
+        }
+      }
     }
 
     function applyTabUI(tabId) {
@@ -1266,6 +1324,24 @@
 
     document.getElementById('modalCancelBtn').addEventListener('click', () => {
       document.getElementById('modalBackdrop').classList.add('hidden');
+    });
+
+    document.getElementById('saveNtfyBtn').addEventListener('click', () => {
+      const val = document.getElementById('ntfyTopicInput').value.trim();
+      state.ntfyTopic = val;
+      saveState();
+      renderFamilyTab();
+      showToast(val ? 'ערוץ ההתראות נשמר!' : 'ההתראות הושבתו');
+    });
+
+    document.getElementById('testNtfyBtn').addEventListener('click', () => {
+      const topic = (state.ntfyTopic || '').trim();
+      if (!topic) {
+        showToast('הכניסו ושמרו קודם שם ערוץ סודי');
+        return;
+      }
+      sendNtfyPush('בדיקה מהיומן של נלה! הכל מחובר ועובד 🐾');
+      showToast('נשלחה התראת בדיקה ל-ntfy 🔔');
     });
 
     document.getElementById('copySummaryBtn').addEventListener('click', () => {
