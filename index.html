@@ -525,7 +525,9 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
       if (!skipRemote && sharedDocRef) {
-        sharedDocRef.set(getSharedPayload(), { merge: true }).catch(() => {});
+        sharedDocRef.set(getSharedPayload()).catch((err) => {
+          setSyncPill('⚠️ שגיאת שמירה: ' + (err && err.code ? err.code : 'לא נשמר'), 'bg-[#FEE2E2] text-[#B91C1C]');
+        });
       }
     }
 
@@ -553,8 +555,12 @@
         sharedDocRef = db.collection('nala_family').doc('shared_state');
         setSyncPill('🔄 מתחבר...', 'bg-[#E0F2FE] text-[#0369A1]');
 
-        sharedDocRef.onSnapshot((doc) => {
-          setSyncPill('🟢 מסונכרן בלייב', 'bg-[#DCFCE7] text-[#15803D]');
+        sharedDocRef.onSnapshot({ includeMetadataChanges: true }, (doc) => {
+          if (doc.metadata && doc.metadata.fromCache) {
+            setSyncPill('🟡 ממתין לחיבור שרת...', 'bg-[#FEF3C7] text-[#B45309]');
+          } else {
+            setSyncPill('🟢 מסונכרן בלייב', 'bg-[#DCFCE7] text-[#15803D]');
+          }
           if (doc.exists) {
             const data = doc.data();
             state.mealsDone = data.mealsDone || {};
@@ -566,7 +572,9 @@
             saveState(true);
             renderAll();
           } else {
-            sharedDocRef.set(getSharedPayload(), { merge: true }).catch(() => {});
+            sharedDocRef.set(getSharedPayload()).catch((err) => {
+              setSyncPill('⚠️ שגיאת שמירה: ' + (err && err.code ? err.code : 'לא נשמר'), 'bg-[#FEE2E2] text-[#B91C1C]');
+            });
           }
         }, () => {
           setSyncPill('⚠️ אין הרשאת כתיבה ב-Firestore', 'bg-[#FEE2E2] text-[#B91C1C]');
@@ -718,7 +726,7 @@
         btn.addEventListener('click', () => {
           state.activeUserId = btn.dataset.userId;
           playChime('pop');
-          saveState();
+          saveState(true);
           renderFamilySwitcher();
         });
       });
@@ -953,22 +961,27 @@
       document.getElementById('whatsappPreview').textContent = summary;
     }
 
-    function switchTab(tabId) {
-      state.activeTab = tabId;
-      saveState();
+    function applyTabUI(tabId) {
+      const validTab = ['today', 'vet', 'family'].includes(tabId) ? tabId : 'today';
+      state.activeTab = validTab;
 
       ['today', 'vet', 'family'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabId);
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== validTab);
       });
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabId;
+        const active = btn.dataset.tab === validTab;
         btn.className = active
           ? 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-[#E8995E] text-white shadow'
           : 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-[#7A624B] hover:bg-[#FFF7EB]';
       });
 
-      document.getElementById('vetBadge').classList.toggle('hidden', tabId !== 'vet');
+      document.getElementById('vetBadge').classList.toggle('hidden', validTab !== 'vet');
+    }
+
+    function switchTab(tabId) {
+      applyTabUI(tabId);
+      saveState(true);
     }
 
     function openModal(title, fieldsHtml, onSubmit) {
@@ -991,7 +1004,7 @@
       renderPottyAndTimeline();
       renderVetTab();
       renderFamilyTab();
-      switchTab(state.activeTab);
+      applyTabUI(state.activeTab);
     }
 
     // Event Listeners
