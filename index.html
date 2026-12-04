@@ -127,9 +127,10 @@
           <span class="absolute -bottom-1 -left-1 bg-[#5CA9FF] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow">גורה</span>
         </div>
         <div>
-          <h1 class="text-xl font-extrabold text-[#2D241E] leading-tight flex items-center gap-1.5">
+          <h1 class="text-xl font-extrabold text-[#2D241E] leading-tight flex items-center gap-1.5 flex-wrap">
             <span>היומן של נלה</span>
             <span aria-hidden="true">🐾</span>
+            <span id="nalaAgeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FFF7EB] border border-[#F5DFC2] text-[#B45309]">בת 8 שבועות</span>
           </h1>
           <div class="flex items-center gap-2 flex-wrap">
             <p class="text-xs font-medium text-[#8C735B]" id="todayDateLabel">יום שישי, 4 בדצמבר 2026</p>
@@ -236,6 +237,21 @@
 
     <!-- TAB 1: TODAY -->
     <main id="tab-today" class="space-y-4">
+      <!-- Date History Navigator -->
+      <section class="card-soft rounded-2xl p-2.5 flex items-center justify-between gap-2">
+        <button type="button" id="prevDayBtn" class="btn-bouncy px-3 py-1.5 rounded-xl bg-[#FFF7EB] border border-[#F5DFC2] text-xs font-bold text-[#B45309]">
+          ◀ יום קודם
+        </button>
+        <div class="flex items-center gap-2 min-w-0">
+          <input type="date" id="datePickerInput" class="text-xs font-extrabold text-[#2D241E] bg-transparent border-0 text-center cursor-pointer focus:outline-none" aria-label="בחירת תאריך" />
+          <button type="button" id="jumpTodayBtn" class="hidden btn-bouncy text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#5CA9FF] text-white">
+            היום
+          </button>
+        </div>
+        <button type="button" id="nextDayBtn" class="btn-bouncy px-3 py-1.5 rounded-xl bg-[#FFF7EB] border border-[#F5DFC2] text-xs font-bold text-[#B45309] disabled:opacity-40">
+          יום הבא ▶
+        </button>
+      </section>
       <!-- Food Card (150g/day ground) -->
       <section class="card-soft rounded-3xl p-4">
         <div class="flex items-center justify-between mb-3">
@@ -341,6 +357,7 @@
             <div class="w-12 h-12 rounded-2xl bg-[#5CA9FF] text-white flex items-center justify-center text-2xl shadow-sm">🩺</div>
             <div>
               <span class="inline-block text-[11px] font-bold bg-[#DBEAFE] text-[#1D4ED8] px-2 py-0.5 rounded-full mb-1" id="vetStatusBadge">ביקור ראשון — היום!</span>
+              <span class="inline-block text-[11px] font-semibold text-[#64748B] mr-1" id="vetAgeLabel">נולדה 09.10.2026</span>
               <h2 class="text-lg font-extrabold text-[#2D241E]" id="vetDoctorDisplay">דר׳ פצ׳ו</h2>
             </div>
           </div>
@@ -449,13 +466,19 @@
       { id: 'evening', label: 'ערב', grams: 50, icon: '🌙' }
     ];
 
+    function localDateKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
     const DEFAULT_STATE = {
       activeUserId: 'dad',
       activeTab: 'today',
+      selectedDate: localDateKey(),
       soundEnabled: true,
-      mealsDone: {},
-      extraGrams: 0,
-      events: [],
+      days: {},
       vet: {
         doctor: 'דר׳ פצ׳ו',
         dateTime: 'היום, 04.12.2026 (הזינו שעה)',
@@ -502,17 +525,26 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          return { ...DEFAULT_STATE, ...parsed };
+          const merged = { ...DEFAULT_STATE, ...parsed };
+          if (!merged.days) merged.days = {};
+          if (!merged.selectedDate) merged.selectedDate = localDateKey();
+          return merged;
         }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
+    function getDayData(dateKey = state.selectedDate) {
+      if (!state.days) state.days = {};
+      if (!state.days[dateKey]) {
+        state.days[dateKey] = { mealsDone: {}, extraGrams: 0, events: [] };
+      }
+      return state.days[dateKey];
+    }
+
     function getSharedPayload() {
       return {
-        mealsDone: state.mealsDone,
-        extraGrams: state.extraGrams,
-        events: state.events,
+        days: state.days,
         vet: state.vet,
         insurance: state.insurance,
         vaccines: state.vaccines,
@@ -563,9 +595,18 @@
           }
           if (doc.exists) {
             const data = doc.data();
-            state.mealsDone = data.mealsDone || {};
-            state.extraGrams = data.extraGrams || 0;
-            state.events = Array.isArray(data.events) ? data.events : [];
+            if (data.days && typeof data.days === 'object') {
+              state.days = data.days;
+            } else {
+              // Migrate older flat structure into today's date bucket
+              const tk = localDateKey();
+              state.days = {};
+              state.days[tk] = {
+                mealsDone: data.mealsDone || {},
+                extraGrams: data.extraGrams || 0,
+                events: Array.isArray(data.events) ? data.events : []
+              };
+            }
             if (data.vet) state.vet = data.vet;
             if (data.insurance) state.insurance = data.insurance;
             if (Array.isArray(data.vaccines)) state.vaccines = data.vaccines;
@@ -668,7 +709,8 @@
 
     function addEvent(type, label, detail) {
       const user = getUser(state.activeUserId);
-      state.events.unshift({
+      const day = getDayData();
+      day.events.unshift({
         id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         type,
         label,
@@ -681,10 +723,11 @@
       renderAll();
     }
 
-    function totalFoodGrams() {
-      let total = state.extraGrams || 0;
+    function totalFoodGrams(dateKey = state.selectedDate) {
+      const day = getDayData(dateKey);
+      let total = day.extraGrams || 0;
       MEALS.forEach(m => {
-        if (state.mealsDone[m.id]) total += m.grams;
+        if (day.mealsDone && day.mealsDone[m.id]) total += m.grams;
       });
       return total;
     }
@@ -743,9 +786,10 @@
       bowlFill.setAttribute('height', h);
       bowlFill.setAttribute('y', 48 - h);
 
+      const day = getDayData();
       const container = document.getElementById('mealButtonsContainer');
       container.innerHTML = MEALS.map(meal => {
-        const record = state.mealsDone[meal.id];
+        const record = day.mealsDone[meal.id];
         const done = Boolean(record);
         const byUser = done ? getUser(record.userId).name : '';
         return `
@@ -769,14 +813,15 @@
         btn.addEventListener('click', () => {
           const mealId = btn.dataset.mealId;
           const meal = MEALS.find(m => m.id === mealId);
-          if (state.mealsDone[mealId]) {
-            delete state.mealsDone[mealId];
+          const curDay = getDayData();
+          if (curDay.mealsDone[mealId]) {
+            delete curDay.mealsDone[mealId];
             saveState();
             renderAll();
             showToast(`בוטל סימון ארוחת ${meal.label}`);
           } else {
             const user = getUser(state.activeUserId);
-            state.mealsDone[mealId] = { userId: user.id, time: nowTimeStr() };
+            curDay.mealsDone[mealId] = { userId: user.id, time: nowTimeStr() };
             playChime('success');
             fireConfetti();
             triggerMascotReaction('food', `יאמי! תודה ${user.name} על ארוחת ה${meal.label} (50 גרם טחון) 😋`);
@@ -787,8 +832,9 @@
     }
 
     function renderPottyAndTimeline() {
-      const peeEvents = state.events.filter(e => e.type === 'pee');
-      const poopEvents = state.events.filter(e => e.type === 'poop');
+      const day = getDayData();
+      const peeEvents = day.events.filter(e => e.type === 'pee');
+      const poopEvents = day.events.filter(e => e.type === 'poop');
 
       document.getElementById('pillPee').textContent = `💧 ${peeEvents.length} פיפי`;
       document.getElementById('pillPoop').textContent = `💩 ${poopEvents.length} קקי`;
@@ -812,9 +858,9 @@
       }
 
       const list = document.getElementById('timelineList');
-      document.getElementById('timelineCount').textContent = `${state.events.length} פעולות`;
+      document.getElementById('timelineCount').textContent = `${day.events.length} פעולות`;
 
-      if (state.events.length === 0) {
+      if (day.events.length === 0) {
         list.innerHTML = `
           <div class="text-center py-6 text-xs text-[#8C735B] bg-[#FFFDF9] rounded-2xl border border-dashed border-[#E5D5C3]">
             עדיין לא נרשמו פעולות היום — לחצו על הכפתורים למעלה כשנלה אוכלת או יוצאת 🐾
@@ -824,7 +870,7 @@
       }
 
       const iconMap = { food: '🍽️', water: '💧', pee: '🌳', poop: '💩', vet: '🩺' };
-      list.innerHTML = state.events.map(ev => {
+      list.innerHTML = day.events.map(ev => {
         const u = getUser(ev.userId);
         return `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#FFFDF9] border border-[#F3E8D8] pop-in">
@@ -842,7 +888,7 @@
 
       list.querySelectorAll('button[data-del-id]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.events = state.events.filter(e => e.id !== btn.dataset.delId);
+          getDayData().events = getDayData().events.filter(e => e.id !== btn.dataset.delId);
           saveState();
           renderAll();
           showToast('הרשומה הוסרה');
@@ -923,9 +969,10 @@
     }
 
     function renderFamilyTab() {
+      const day = getDayData();
       const counts = {};
       FAMILY.forEach(f => counts[f.id] = 0);
-      state.events.forEach(e => {
+      day.events.forEach(e => {
         if (counts[e.userId] !== undefined) counts[e.userId]++;
       });
 
@@ -950,8 +997,8 @@
         `;
       }).join('');
 
-      const peeCount = state.events.filter(e => e.type === 'pee').length;
-      const poopCount = state.events.filter(e => e.type === 'poop').length;
+      const peeCount = day.events.filter(e => e.type === 'pee').length;
+      const poopCount = day.events.filter(e => e.type === 'poop').length;
       const summary = [
         `🐾 עדכון יומי על נלה (04.12):`,
         `🍽️ אוכל טחון: ${totalFoodGrams()} מתוך 150 גרם`,
@@ -998,7 +1045,53 @@
       };
     }
 
+    function updateNalaAge() {
+      const birth = new Date(2026, 9, 9); // 09.10.2026
+      const now = new Date();
+      const diffDays = Math.max(0, Math.floor((now - birth) / 86400000));
+      let ageText = '';
+      if (diffDays < 120) {
+        const weeks = Math.floor(diffDays / 7);
+        ageText = weeks === 1 ? 'בת שבוע' : `בת ${weeks} שבועות`;
+      } else if (diffDays < 365) {
+        const months = Math.floor(diffDays / 30);
+        ageText = `בת ${months} חודשים`;
+      } else {
+        const years = Math.floor(diffDays / 365);
+        ageText = years === 1 ? 'בת שנה' : `בת ${years} שנים`;
+      }
+      const badge = document.getElementById('nalaAgeBadge');
+      if (badge) badge.textContent = ageText;
+      const vetLbl = document.getElementById('vetAgeLabel');
+      if (vetLbl) vetLbl.textContent = `${ageText} • נולדה 09.10.2026`;
+    }
+
+    function renderDateBar() {
+      const todayStr = localDateKey();
+      const picker = document.getElementById('datePickerInput');
+      const jumpBtn = document.getElementById('jumpTodayBtn');
+      const nextBtn = document.getElementById('nextDayBtn');
+      picker.value = state.selectedDate;
+      picker.max = todayStr;
+      const isToday = state.selectedDate === todayStr;
+      jumpBtn.classList.toggle('hidden', isToday);
+      nextBtn.disabled = isToday;
+    }
+
+    function shiftSelectedDate(deltaDays) {
+      const [y, m, d] = state.selectedDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      const nextKey = localDateKey(dt);
+      const todayStr = localDateKey();
+      if (nextKey > todayStr) return;
+      state.selectedDate = nextKey;
+      saveState(true);
+      renderAll();
+    }
+
     function renderAll() {
+      updateNalaAge();
+      renderDateBar();
       renderFamilySwitcher();
       renderFoodSection();
       renderPottyAndTimeline();
@@ -1008,6 +1101,21 @@
     }
 
     // Event Listeners
+    document.getElementById('prevDayBtn').addEventListener('click', () => shiftSelectedDate(-1));
+    document.getElementById('nextDayBtn').addEventListener('click', () => shiftSelectedDate(1));
+    document.getElementById('jumpTodayBtn').addEventListener('click', () => {
+      state.selectedDate = localDateKey();
+      saveState(true);
+      renderAll();
+    });
+    document.getElementById('datePickerInput').addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (val) {
+        state.selectedDate = val > localDateKey() ? localDateKey() : val;
+        saveState(true);
+        renderAll();
+      }
+    });
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
@@ -1038,7 +1146,7 @@
 
     document.getElementById('extra25Btn').addEventListener('click', () => {
       const user = getUser(state.activeUserId);
-      state.extraGrams = (state.extraGrams || 0) + 25;
+      getDayData().extraGrams = (getDayData().extraGrams || 0) + 25;
       playChime('success');
       triggerMascotReaction('food', `תודה ${user.name}! עוד 25 גרם אוכל טחון 😋`);
       addEvent('food', 'תוספת אוכל (25 גרם טחון)', 'מנה קטנה');
