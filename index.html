@@ -381,35 +381,58 @@
     <!-- TAB 2: VET & VACCINES -->
     <main id="tab-vet" class="hidden space-y-4">
       <!-- Upcoming Vet Appointment -->
-      <section class="card-soft rounded-3xl p-4 border-2 border-[#BAE6FD] bg-gradient-to-br from-white to-[#F0F9FF]">
-        <div class="flex items-start justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2.5">
-            <div class="w-12 h-12 rounded-2xl bg-[#5CA9FF] text-white flex items-center justify-center text-2xl shadow-sm">🩺</div>
-            <div>
-              <span class="inline-block text-[11px] font-bold bg-[#DBEAFE] text-[#1D4ED8] px-2 py-0.5 rounded-full mb-1" id="vetStatusBadge">ביקור ראשון — היום!</span>
-              <span class="inline-block text-[11px] font-semibold text-[#64748B] mr-1" id="vetAgeLabel">נולדה 09.10.2026</span>
-              <h2 class="text-lg font-extrabold text-[#2D241E]" id="vetDoctorDisplay">דר׳ פצ׳ו</h2>
+      <section id="vetUpcomingCard" class="card-soft rounded-3xl p-4 border-2 border-[#BAE6FD] bg-gradient-to-br from-white to-[#F0F9FF]">
+        <div id="vetHasApptView">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-12 h-12 rounded-2xl bg-[#5CA9FF] text-white flex items-center justify-center text-2xl shadow-sm">🩺</div>
+              <div>
+                <span class="inline-block text-[11px] font-bold bg-[#DBEAFE] text-[#1D4ED8] px-2 py-0.5 rounded-full mb-1" id="vetStatusBadge">תור קרוב</span>
+                <span class="inline-block text-[11px] font-semibold text-[#64748B] mr-1" id="vetAgeLabel">נולדה 09.10.2026</span>
+                <h2 class="text-lg font-extrabold text-[#2D241E]" id="vetDoctorDisplay">דר׳ פצ׳ו</h2>
+              </div>
+            </div>
+            <button type="button" id="editVetBtn" class="btn-bouncy text-xs font-bold px-3 py-1.5 rounded-xl bg-white border border-[#BAE6FD] text-[#0369A1]">
+              ✏️ עריכה
+            </button>
+          </div>
+
+          <div class="bg-white/80 rounded-2xl p-3 space-y-1.5 text-sm border border-[#E0F2FE]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[#64748B] font-medium">תאריך ושעה:</span>
+              <span class="font-bold text-[#1E293B] text-left" id="vetDateTimeDisplay">היום, 04.12.2026 (הזינו שעה)</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[#64748B] font-medium">מטרת הביקור:</span>
+              <span class="font-bold text-[#1E293B] text-left" id="vetNotesDisplay">בדיקה ראשונה לגורה + תכנית חיסונים</span>
             </div>
           </div>
-          <button type="button" id="editVetBtn" class="btn-bouncy text-xs font-bold px-3 py-1.5 rounded-xl bg-white border border-[#BAE6FD] text-[#0369A1]">
-            ✏️ עריכה
+
+          <button type="button" id="completeVetBtn" class="btn-bouncy mt-3 w-full py-2.5 rounded-2xl bg-[#34D399] hover:bg-[#10B981] text-white font-bold text-sm shadow-sm">
+            ✅ סיימנו את הביקור (הזנת משקל וסיכום)
           </button>
         </div>
 
-        <div class="bg-white/80 rounded-2xl p-3 space-y-1.5 text-sm border border-[#E0F2FE]">
-          <div class="flex items-center justify-between">
-            <span class="text-[#64748B] font-medium">תאריך ושעה:</span>
-            <span class="font-bold text-[#1E293B]" id="vetDateTimeDisplay">היום, 04.12.2026 (יש לעדכן שעה)</span>
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-[#64748B] font-medium">מטרת הביקור:</span>
-            <span class="font-bold text-[#1E293B]" id="vetNotesDisplay">בדיקה ראשונה לגורה + תכנית חיסונים</span>
-          </div>
+        <div id="vetNoApptView" class="hidden text-center py-3">
+          <div class="text-3xl mb-1">🩺</div>
+          <h2 class="text-base font-extrabold text-[#2D241E] mb-1">אין תור קרוב לוטרינר</h2>
+          <p class="text-xs text-[#64748B] mb-3" id="vetLatestWeightText">לחצו כדי לקבוע את הביקור הבא של נלה</p>
+          <button type="button" id="newVetBtn" class="btn-bouncy w-full py-2.5 rounded-2xl bg-[#5CA9FF] hover:bg-[#4696F5] text-white font-bold text-sm shadow-sm">
+            + קביעת תור חדש לוטרינר
+          </button>
         </div>
+      </section>
 
-        <button type="button" id="completeVetBtn" class="btn-bouncy mt-3 w-full py-2.5 rounded-2xl bg-[#34D399] hover:bg-[#10B981] text-white font-bold text-sm shadow-sm">
-          ✅ סיימנו את הביקור אצל דר׳ פצ׳ו
-        </button>
+      <!-- Vet History & Weight -->
+      <section class="card-soft rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-[#2D241E]">📋 היסטוריית ביקורים ומשקל</h2>
+            <p class="text-xs text-[#8C735B]" id="vetHistoryCount">אין ביקורים שהושלמו עדיין</p>
+          </div>
+          <span id="latestWeightPill" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309]">⚖️ --</span>
+        </div>
+        <div id="vetHistoryList" class="space-y-2.5"></div>
       </section>
 
       <!-- Private Insurance Card -->
@@ -529,10 +552,12 @@
       days: {},
       vet: {
         doctor: 'דר׳ פצ׳ו',
-        dateTime: 'היום, 04.12.2026 (הזינו שעה)',
-        notes: 'בדיקה ראשונה לגורה + תכנית חיסונים',
-        completed: false
+        date: '2026-12-04',
+        time: '16:30',
+        dateTime: '04.12.2026 בשעה 16:30',
+        notes: 'בדיקה ראשונה לגורה + תכנית חיסונים'
       },
+      vetHistory: [],
       insurance: {
         provider: 'טרם נבחרה חברת ביטוח',
         notes: 'בבדיקה — אפשר לשמור כאן את הפוליסה שתיבחר',
@@ -623,6 +648,7 @@
         sleepStartTime: state.sleepStartTime || '',
         days: state.days,
         vet: state.vet,
+        vetHistory: state.vetHistory || [],
         insurance: state.insurance,
         vaccines: state.vaccines,
         updatedAt: Date.now()
@@ -688,7 +714,8 @@
             if (typeof data.ntfyTopic === 'string') state.ntfyTopic = data.ntfyTopic;
             state.sleepStartTs = data.sleepStartTs || null;
             state.sleepStartTime = data.sleepStartTime || '';
-            if (data.vet) state.vet = data.vet;
+            if (data.vet !== undefined) state.vet = data.vet;
+            if (Array.isArray(data.vetHistory)) state.vetHistory = data.vetHistory;
             if (data.insurance) state.insurance = data.insurance;
             if (Array.isArray(data.vaccines)) state.vaccines = data.vaccines;
             const newTop = getDayData(localDateKey()).events[0];
@@ -1017,22 +1044,57 @@
     }
 
     function renderVetTab() {
-      document.getElementById('vetDoctorDisplay').textContent = state.vet.doctor;
-      document.getElementById('vetDateTimeDisplay').textContent = state.vet.dateTime;
-      document.getElementById('vetNotesDisplay').textContent = state.vet.notes;
+      const hasAppt = Boolean(state.vet && state.vet.doctor);
+      document.getElementById('vetHasApptView').classList.toggle('hidden', !hasAppt);
+      document.getElementById('vetNoApptView').classList.toggle('hidden', hasAppt);
 
-      const badge = document.getElementById('vetStatusBadge');
-      const completeBtn = document.getElementById('completeVetBtn');
-      if (state.vet.completed) {
-        badge.textContent = 'הביקור הושלם ✅';
-        badge.className = 'inline-block text-[11px] font-bold bg-[#DCFCE7] text-[#15803D] px-2 py-0.5 rounded-full mb-1';
-        completeBtn.textContent = '🔄 סומן כהושלם (לחצו לביטול)';
-        completeBtn.className = 'btn-bouncy mt-3 w-full py-2.5 rounded-2xl bg-[#E2E8F0] text-[#475569] font-bold text-sm';
+      if (hasAppt) {
+        document.getElementById('vetDoctorDisplay').textContent = state.vet.doctor;
+        document.getElementById('vetDateTimeDisplay').textContent = state.vet.dateTime;
+        document.getElementById('vetNotesDisplay').textContent = state.vet.notes;
+        document.getElementById('completeVetBtn').textContent = `✅ סיימנו את הביקור אצל ${state.vet.doctor}`;
+      }
+
+      const hist = state.vetHistory || [];
+      const histCount = document.getElementById('vetHistoryCount');
+      const histList = document.getElementById('vetHistoryList');
+      const weightPill = document.getElementById('latestWeightPill');
+      const latestWithWeight = hist.find(h => h.weight && String(h.weight).trim() !== '');
+
+      if (latestWithWeight) {
+        weightPill.textContent = `⚖️ משקל אחרון: ${latestWithWeight.weight} ק״ג`;
+        weightPill.classList.remove('hidden');
       } else {
-        badge.textContent = 'ביקור ראשון — היום!';
-        badge.className = 'inline-block text-[11px] font-bold bg-[#DBEAFE] text-[#1D4ED8] px-2 py-0.5 rounded-full mb-1';
-        completeBtn.textContent = `✅ סיימנו את הביקור אצל ${state.vet.doctor}`;
-        completeBtn.className = 'btn-bouncy mt-3 w-full py-2.5 rounded-2xl bg-[#34D399] hover:bg-[#10B981] text-white font-bold text-sm shadow-sm';
+        weightPill.classList.add('hidden');
+      }
+
+      histCount.textContent = hist.length === 0 ? 'אין ביקורים שהושלמו עדיין' : `${hist.length} ביקורים בהיסטוריה`;
+
+      if (hist.length === 0) {
+        histList.innerHTML = '<div class="text-center py-4 text-xs text-[#8C735B] bg-[#FFFDF9] rounded-2xl border border-dashed border-[#E5D5C3]">לאחר סיום ביקור אצל הוטרינר, המשקל והסיכום יישמרו כאן 🩺</div>';
+      } else {
+        histList.innerHTML = hist.map(item => `
+          <div class="p-3 rounded-2xl bg-[#FFFDF9] border border-[#F3E8D8] space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-extrabold text-sm text-[#2D241E]">🩺 ${item.doctor}</div>
+              <div class="flex items-center gap-1.5">
+                ${item.weight ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309]">⚖️ ${item.weight} ק״ג</span>` : ''}
+                <button type="button" data-del-vet-id="${item.id}" class="text-xs text-[#B8A38E] hover:text-[#EF4444] px-1" title="מחיקה">✕</button>
+              </div>
+            </div>
+            <div class="text-[11px] font-semibold text-[#8C735B]">📅 ${item.dateTime}${item.byUser ? ` • דווח ע״י ${item.byUser}` : ''}</div>
+            ${item.summary ? `<div class="text-xs text-[#2D241E] bg-white rounded-xl p-2 border border-[#F3E8D8]">${item.summary}</div>` : ''}
+          </div>
+        `).join('');
+
+        histList.querySelectorAll('button[data-del-vet-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.vetHistory = (state.vetHistory || []).filter(h => h.id !== btn.dataset.delVetId);
+            saveState();
+            renderVetTab();
+            showToast('הביקור הוסר מההיסטוריה');
+          });
+        });
       }
 
       document.getElementById('insuranceProviderDisplay').textContent = state.insurance.provider;
@@ -1123,7 +1185,7 @@
         `🐾 עדכון יומי על נלה (04.12):`,
         `🍽️ אוכל טחון: ${totalFoodGrams()} מתוך 150 גרם`,
         `💧 פיפי: ${peeCount} | 💩 קקי: ${poopCount}`,
-        `🩺 תור וטרינר: ${state.vet.doctor} (${state.vet.completed ? 'בוצע ✅' : 'היום'})`
+        state.vet ? `🩺 תור קרוב לוטרינר: ${state.vet.doctor} (${state.vet.dateTime})` : `🩺 אין תור קרוב לוטרינר`
       ].join('\n');
       document.getElementById('whatsappPreview').textContent = summary;
 
@@ -1358,40 +1420,89 @@
       addEvent('poop', 'קקי', 'קצת רך ⚠️');
     });
 
-    document.getElementById('completeVetBtn').addEventListener('click', () => {
-      state.vet.completed = !state.vet.completed;
-      if (state.vet.completed) {
-        playChime('success');
-        fireConfetti();
-        addEvent('vet', `ביקור אצל ${state.vet.doctor}`, 'הושלם בהצלחה');
-      } else {
-        saveState();
-        renderVetTab();
-      }
-    });
+    function formatVetDateTime(dateStr, timeStr) {
+      if (!dateStr) return timeStr || '';
+      const [y, m, d] = dateStr.split('-');
+      const ddmmyyyy = `${d}.${m}.${y}`;
+      return timeStr ? `${ddmmyyyy} בשעה ${timeStr}` : ddmmyyyy;
+    }
 
-    document.getElementById('editVetBtn').addEventListener('click', () => {
-      openModal('עריכת תור לוטרינר', `
+    function openVetAppointmentModal(isNew) {
+      const cur = state.vet || { doctor: 'דר׳ פצ׳ו', date: localDateKey(), time: '10:00', notes: '' };
+      const defaultDate = cur.date || localDateKey();
+      const defaultTime = cur.time || '10:00';
+      openModal(isNew ? 'קביעת תור חדש לוטרינר' : 'עריכת תור לוטרינר', `
         <div>
           <label class="block text-xs font-bold text-[#7A624B] mb-1">שם הוטרינר</label>
-          <input name="doctor" value="${state.vet.doctor}" required class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
+          <input name="doctor" value="${cur.doctor || ''}" placeholder="למשל: דר׳ פצ׳ו" required class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-[#7A624B] mb-1">תאריך</label>
+            <input name="date" type="date" value="${defaultDate}" required class="w-full rounded-xl border-2 border-[#F3E8D8] px-2.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#7A624B] mb-1">שעה</label>
+            <input name="time" type="time" value="${defaultTime}" required class="w-full rounded-xl border-2 border-[#F3E8D8] px-2.5 py-2 text-sm" />
+          </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-[#7A624B] mb-1">תאריך ושעה</label>
-          <input name="dateTime" value="${state.vet.dateTime}" required class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-[#7A624B] mb-1">הערות לביקור</label>
-          <input name="notes" value="${state.vet.notes}" class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
+          <label class="block text-xs font-bold text-[#7A624B] mb-1">מטרת הביקור / הערות</label>
+          <input name="notes" value="${cur.notes || ''}" placeholder="למשל: חיסון משושה שני" class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
         </div>
       `, (fd) => {
-        state.vet.doctor = fd.get('doctor').trim();
-        state.vet.dateTime = fd.get('dateTime').trim();
-        state.vet.notes = fd.get('notes').trim();
+        const dVal = fd.get('date');
+        const tVal = fd.get('time');
+        state.vet = {
+          doctor: fd.get('doctor').trim(),
+          date: dVal,
+          time: tVal,
+          dateTime: formatVetDateTime(dVal, tVal),
+          notes: fd.get('notes').trim()
+        };
         saveState();
         renderVetTab();
         renderFamilyTab();
-        showToast('פרטי התור עודכנו');
+        showToast(isNew ? 'התור החדש נשמר! 🩺' : 'פרטי התור עודכנו');
+      });
+    }
+
+    document.getElementById('editVetBtn').addEventListener('click', () => openVetAppointmentModal(false));
+    document.getElementById('newVetBtn').addEventListener('click', () => openVetAppointmentModal(true));
+
+    document.getElementById('completeVetBtn').addEventListener('click', () => {
+      if (!state.vet) return;
+      const docName = state.vet.doctor;
+      const dateStr = state.vet.dateTime;
+      openModal(`סיכום ביקור — ${docName}`, `
+        <div>
+          <label class="block text-xs font-bold text-[#7A624B] mb-1">משקל של נלה בביקור (ק״ג)</label>
+          <input name="weight" type="text" inputmode="decimal" placeholder="למשל: 2.4" class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#7A624B] mb-1">סיכום והמלצות הוטרינר</label>
+          <textarea name="summary" rows="3" placeholder="מה הרופא אמר, אילו חיסונים נתן, ומתי לחזור..." class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm"></textarea>
+        </div>
+      `, (fd) => {
+        const weight = fd.get('weight').trim();
+        const summary = fd.get('summary').trim();
+        const user = getUser(state.activeUserId);
+        if (!Array.isArray(state.vetHistory)) state.vetHistory = [];
+        state.vetHistory.unshift({
+          id: 'vh-' + Date.now(),
+          doctor: docName,
+          dateTime: dateStr,
+          weight,
+          summary,
+          byUser: user.name
+        });
+        state.vet = null;
+        playChime('success');
+        fireConfetti();
+        addEvent('vet', `ביקור אצל ${docName}`, weight ? `משקל ${weight} ק״ג` : 'הושלם ועבר להיסטוריה');
+        renderVetTab();
+        renderFamilyTab();
+        showToast('הביקור נשמר בהיסטוריה! אפשר לקבוע תור חדש');
       });
     });
 
