@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>נלה 🐾 היומן המשפחתי</title>
+  <title>נלה 🐾 פנקס בריאות ווטרינר</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="נלה 🐾" />
@@ -34,7 +34,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Mascot Animations */
     @keyframes tailWag {
       0%, 100% { transform: rotate(-10deg); }
       50% { transform: rotate(18deg); }
@@ -49,12 +48,8 @@
     }
     @keyframes happyJump {
       0%, 100% { transform: translateY(0) scale(1); }
-      30% { transform: translateY(-12px) scale(1.04); }
+      30% { transform: translateY(-10px) scale(1.04); }
       60% { transform: translateY(2px) scale(0.98); }
-    }
-    @keyframes chew {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(3px); }
     }
     @keyframes floatUp {
       0% { opacity: 0; transform: translateY(10px) scale(0.7); }
@@ -62,8 +57,8 @@
       100% { opacity: 0; transform: translateY(-28px) scale(0.9); }
     }
     @keyframes popIn {
-      0% { transform: scale(0.85); opacity: 0; }
-      70% { transform: scale(1.04); }
+      0% { transform: scale(0.9); opacity: 0; }
+      70% { transform: scale(1.03); }
       100% { transform: scale(1); opacity: 1; }
     }
 
@@ -91,16 +86,12 @@
     .mascot-happy {
       animation: happyJump 0.6s ease-in-out 2;
     }
-    .mascot-chew {
-      animation: chew 0.35s ease-in-out 4;
-    }
     .float-heart {
       animation: floatUp 1.4s ease-out forwards;
     }
     .pop-in {
-      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-
     .btn-bouncy {
       transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
     }
@@ -111,9 +102,6 @@
       background: rgba(255, 255, 255, 0.96);
       border: 2px solid #F3E8D8;
       box-shadow: 0 8px 24px -6px rgba(180, 130, 80, 0.12);
-    }
-    .bowl-fill {
-      transition: height 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), y 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
   </style>
 </head>
@@ -129,16 +117,16 @@
             class="w-14 h-14 rounded-2xl object-cover border-2 border-[#E8995E] shadow-md btn-bouncy cursor-pointer"
             id="nalaPhotoBtn"
           />
-          <span class="absolute -bottom-1 -left-1 bg-[#5CA9FF] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow">גורה</span>
+          <span class="absolute -bottom-1 -left-1 bg-[#5CA9FF] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow">ביגל</span>
         </div>
         <div>
           <h1 class="text-xl font-extrabold text-[#2D241E] leading-tight flex items-center gap-1.5 flex-wrap">
-            <span>היומן של נלה</span>
-            <span aria-hidden="true">🐾</span>
-            <span id="nalaAgeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FFF7EB] border border-[#F5DFC2] text-[#B45309]">בת 8 שבועות</span>
+            <span>פנקס הבריאות של נלה</span>
+            <span aria-hidden="true">🩺</span>
+            <span id="nalaAgeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FFF7EB] border border-[#F5DFC2] text-[#B45309]">בת 9 שבועות</span>
           </h1>
-          <div class="flex items-center gap-2 flex-wrap">
-            <p class="text-xs font-medium text-[#8C735B]" id="todayDateLabel">יום שישי, 4 בדצמבר 2026</p>
+          <div class="flex items-center gap-2 flex-wrap mt-0.5">
+            <p class="text-xs font-medium text-[#8C735B]" id="todayDateLabel"></p>
             <span id="syncStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309]">💾 שמירה מקומית</span>
           </div>
         </div>
@@ -156,230 +144,77 @@
     <!-- Family Profile Switcher -->
     <section class="card-soft rounded-2xl p-2.5 mb-4" aria-label="בחירת בן משפחה">
       <div class="flex items-center justify-between px-1 mb-2">
-        <span class="text-xs font-bold text-[#8C735B]">מי מטפל בנלה עכשיו?</span>
+        <span class="text-xs font-bold text-[#8C735B]">מי מעדכן עכשיו?</span>
         <span class="text-xs font-semibold text-[#D47A3A]" id="activeUserBadge">מחובר: אבא</span>
       </div>
       <div class="grid grid-cols-4 gap-2" id="familySwitcher"></div>
     </section>
 
-    <!-- Animated Nala Mascot Card -->
+    <!-- Animated Nala Mascot & Quick Medical ID Card -->
     <section class="card-soft rounded-3xl p-4 mb-4 relative overflow-hidden">
       <div class="flex items-center gap-3">
-        <!-- Interactive SVG Nala -->
         <div class="relative shrink-0 w-28 h-28 flex items-center justify-center cursor-pointer" id="mascotContainer" title="לחצו ללטף את נלה!">
           <div id="floatingReactions" class="absolute inset-0 pointer-events-none"></div>
           <svg id="nalaSvg" viewBox="0 0 200 175" class="w-28 h-28 overflow-visible">
-            <!-- Soft shadow -->
             <ellipse cx="100" cy="158" rx="52" ry="10" fill="#F1E4D1" />
-            <!-- Tail -->
             <path id="nalaTail" class="tail-wag" d="M142 128 Q170 105 166 86" fill="none" stroke="#D98245" stroke-width="11" stroke-linecap="round" />
-            <!-- Body -->
             <ellipse cx="100" cy="126" rx="44" ry="30" fill="#FFFFFF" stroke="#E5D5C3" stroke-width="2" />
             <path d="M72 110 Q100 98 128 110 Q132 132 100 132 Q68 132 72 110 Z" fill="#E8995E" opacity="0.25" />
-            <!-- Blue Collar (inspired by blanket) -->
             <path d="M74 96 Q100 108 126 96" fill="none" stroke="#5CA9FF" stroke-width="8" stroke-linecap="round" />
             <circle cx="100" cy="105" r="5" fill="#FBBF24" stroke="#D97706" stroke-width="1.5" />
-            <!-- Front Paws -->
             <ellipse cx="78" cy="150" rx="12" ry="8" fill="#FFFFFF" stroke="#E5D5C3" stroke-width="2" />
             <ellipse cx="122" cy="150" rx="12" ry="8" fill="#FFFFFF" stroke="#E5D5C3" stroke-width="2" />
-            <!-- Ears -->
             <path class="ear-left" d="M64 46 Q40 58 46 95 Q52 106 64 96 Q70 76 68 54 Z" fill="#C97338" />
             <path class="ear-right" d="M136 46 Q160 58 154 95 Q148 106 136 96 Q130 76 132 54 Z" fill="#C97338" />
-            <!-- Head -->
             <ellipse cx="100" cy="64" rx="38" ry="34" fill="#E8995E" />
-            <!-- White Blaze & Muzzle -->
             <path d="M94 31 Q100 28 106 31 L109 64 Q100 68 91 64 Z" fill="#FFFFFF" />
             <ellipse cx="100" cy="76" rx="23" ry="17" fill="#FFFFFF" />
-            <!-- Eyes -->
             <g class="eye-blink">
               <circle cx="83" cy="58" r="5.5" fill="#2D241E" />
               <circle cx="81.5" cy="56.2" r="2" fill="#FFFFFF" />
               <circle cx="117" cy="58" r="5.5" fill="#2D241E" />
               <circle cx="115.5" cy="56.2" r="2" fill="#FFFFFF" />
             </g>
-            <!-- Cute Nose -->
             <ellipse cx="100" cy="72" rx="7" ry="5" fill="#2D241E" />
             <ellipse cx="98" cy="70.5" rx="2" ry="1.2" fill="#6B5B50" />
-            <!-- Mouth / Tongue -->
             <path d="M93 81 Q100 87 107 81" fill="none" stroke="#2D241E" stroke-width="2.5" stroke-linecap="round" />
-            <path id="nalaTongue" d="M96 84 Q100 94 104 84 Z" fill="#FB7185" />
-            <!-- Vet Badge (hidden unless on Vet tab) -->
-            <g id="vetBadge" class="hidden">
+            <path d="M96 84 Q100 94 104 84 Z" fill="#FB7185" />
+            <g id="vetBadge">
               <circle cx="130" cy="40" r="14" fill="#FFFFFF" stroke="#5CA9FF" stroke-width="2.5" />
               <text x="130" y="45" text-anchor="middle" font-size="14">🩺</text>
             </g>
           </svg>
         </div>
 
-        <!-- Mascot Speech Bubble & Status -->
         <div class="flex-1 min-w-0">
           <div class="bg-[#FFF7EB] border-2 border-[#F5DFC2] rounded-2xl p-3 relative">
             <p class="text-sm font-bold text-[#2D241E] leading-snug" id="mascotSpeech">
-              היי! אני נלה 🐶 לחצו על הכפתורים למטה כשאתם מאכילים או מוציאים אותי!
+              היי! כאן שומרים את כל החיסונים, הביקורים אצל דר׳ פצ׳ו והמשקל שלי 🩺🐾
             </p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 mt-2.5 text-xs font-semibold">
-            <span class="bg-[#FEF3C7] text-[#B45309] px-2.5 py-1 rounded-full" id="pillFood">🍖 0 / 150 גרם</span>
-            <span class="bg-[#E0F2FE] text-[#0369A1] px-2.5 py-1 rounded-full" id="pillPee">💧 0 פיפי</span>
-            <span class="bg-[#F3E8FF] text-[#6D28D9] px-2.5 py-1 rounded-full" id="pillPoop">💩 0 קקי</span>
+          <div class="flex flex-wrap items-center gap-1.5 mt-2.5 text-[11px] font-semibold">
+            <span class="bg-[#FEF3C7] text-[#B45309] px-2.5 py-1 rounded-full" id="pillWeight">⚖️ 3.4 ק״ג</span>
+            <span class="bg-[#DCFCE7] text-[#15803D] px-2.5 py-1 rounded-full" id="pillVaccines">💉 3 / 8 בוצעו</span>
+            <button type="button" id="copyChipBtn" class="btn-bouncy bg-[#E0F2FE] text-[#0369A1] px-2.5 py-1 rounded-full" title="העתקת מספר שבב">
+              🔖 שבב: 993011200176611
+            </button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Navigation Tabs -->
-    <nav class="grid grid-cols-3 gap-2 mb-4 bg-white/90 p-1.5 rounded-2xl border-2 border-[#F3E8D8] shadow-sm" aria-label="תפריט ראשי">
-      <button type="button" data-tab="today" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-[#E8995E] text-white shadow">
-        🐾 היום של נלה
-      </button>
-      <button type="button" data-tab="vet" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-[#7A624B] hover:bg-[#FFF7EB]">
+    <nav class="grid grid-cols-2 gap-2 mb-4 bg-white/90 p-1.5 rounded-2xl border-2 border-[#F3E8D8] shadow-sm" aria-label="תפריט ראשי">
+      <button type="button" data-tab="vet" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-[#E8995E] text-white shadow">
         🩺 וטרינר וחיסונים
       </button>
-      <button type="button" data-tab="family" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-[#7A624B] hover:bg-[#FFF7EB]">
-        ⭐ לוח משפחתי
+      <button type="button" data-tab="info" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-[#7A624B] hover:bg-[#FFF7EB]">
+        🛡️ ביטוח וסיכום רפואי
       </button>
     </nav>
 
-    <!-- TAB 1: TODAY -->
-    <main id="tab-today" class="space-y-4">
-      <!-- Date History Navigator -->
-      <section class="card-soft rounded-2xl p-2.5 flex items-center justify-between gap-2">
-        <button type="button" id="prevDayBtn" class="btn-bouncy px-3 py-1.5 rounded-xl bg-[#FFF7EB] border border-[#F5DFC2] text-xs font-bold text-[#B45309]">
-          ◀ יום קודם
-        </button>
-        <div class="flex items-center gap-2 min-w-0 relative">
-          <label for="datePickerInput" class="relative cursor-pointer flex items-center gap-1 px-2 py-1 rounded-xl hover:bg-[#FFF7EB]">
-            <span class="text-xs font-extrabold text-[#2D241E]" id="hebrewDateLabel">היום • 04 בדצמבר</span>
-            <span class="text-xs" aria-hidden="true">📅</span>
-            <input type="date" id="datePickerInput" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" aria-label="בחירת תאריך" />
-          </label>
-          <button type="button" id="jumpTodayBtn" class="hidden btn-bouncy text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#5CA9FF] text-white">
-            היום
-          </button>
-        </div>
-        <button type="button" id="nextDayBtn" class="btn-bouncy px-3 py-1.5 rounded-xl bg-[#FFF7EB] border border-[#F5DFC2] text-xs font-bold text-[#B45309] disabled:opacity-40">
-          יום הבא ▶
-        </button>
-      </section>
-      <!-- Food Card (150g/day ground) -->
-      <section class="card-soft rounded-3xl p-4">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-base font-extrabold text-[#2D241E] flex items-center gap-1.5">
-              <span>🍽️ אוכל יומי (טחון)</span>
-            </h2>
-            <p class="text-xs text-[#8C735B] font-medium">יעד יומי: 150 גרם (מחולק ל־3 ארוחות של 50 גרם)</p>
-          </div>
-          <!-- Animated Bowl SVG -->
-          <div class="w-16 h-12 shrink-0">
-            <svg viewBox="0 0 80 56" class="w-full h-full">
-              <defs>
-                <clipPath id="bowlClip">
-                  <path d="M12 22 L68 22 L60 46 Q40 50 20 46 Z" />
-                </clipPath>
-              </defs>
-              <path d="M12 22 L68 22 L60 46 Q40 50 20 46 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2.5" />
-              <rect id="bowlFillRect" class="bowl-fill" x="10" y="48" width="60" height="0" fill="#B45309" clip-path="url(#bowlClip)" />
-              <ellipse cx="40" cy="22" rx="28" ry="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2" />
-            </svg>
-          </div>
-        </div>
-
-        <!-- Progress bar -->
-        <div class="w-full h-3.5 bg-[#F5EBE0] rounded-full overflow-hidden mb-3">
-          <div id="foodProgressBar" class="h-full bg-gradient-to-l from-[#E8995E] to-[#F59E0B] rounded-full transition-all duration-500" style="width: 0%"></div>
-        </div>
-
-        <!-- 3 Meal Buttons -->
-        <div class="grid grid-cols-3 gap-2 mb-3" id="mealButtonsContainer"></div>
-
-        <!-- Water & Extra snack row -->
-        <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#F3E8D8]">
-          <button type="button" id="waterBtn" class="btn-bouncy flex-1 py-2 px-3 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-xs font-bold flex items-center justify-center gap-1.5">
-            <span>💧 מילאתי מים טריים</span>
-          </button>
-          <button type="button" id="extra25Btn" class="btn-bouncy py-2 px-3 rounded-xl bg-[#FFF7EB] border border-[#F5DFC2] text-[#B45309] text-xs font-bold">
-            +25 גרם
-          </button>
-        </div>
-      </section>
-
-      <!-- Potty Cards -->
-      <section class="grid grid-cols-2 gap-3">
-        <!-- Pee -->
-        <div class="card-soft rounded-3xl p-4 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-2xl">💧</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#E0F2FE] text-[#0369A1]" id="peeTimer">טרם סומן</span>
-            </div>
-            <h3 class="text-base font-extrabold text-[#2D241E]">פיפי</h3>
-            <p class="text-[11px] text-[#8C735B] mb-3" id="peeLastWho">לחצו לסימון יציאה</p>
-          </div>
-          <div class="space-y-1.5">
-            <button type="button" id="peeOutsideBtn" class="btn-bouncy w-full py-2.5 rounded-2xl bg-[#5CA9FF] hover:bg-[#4696F5] text-white font-bold text-sm shadow-sm">
-              🌳 עשתה בחוץ!
-            </button>
-            <button type="button" id="peePadBtn" class="btn-bouncy w-full py-1.5 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0369A1] font-semibold text-xs">
-              🏠 על פד / בבית
-            </button>
-          </div>
-        </div>
-
-        <!-- Poop -->
-        <div class="card-soft rounded-3xl p-4 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-2xl">💩</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F3E8FF] text-[#6D28D9]" id="poopTimer">טרם סומן</span>
-            </div>
-            <h3 class="text-base font-extrabold text-[#2D241E]">קקי</h3>
-            <p class="text-[11px] text-[#8C735B] mb-3" id="poopLastWho">לחצו לסימון יציאה</p>
-          </div>
-          <div class="space-y-1.5">
-            <button type="button" id="poopNormalBtn" class="btn-bouncy w-full py-2.5 rounded-2xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-bold text-sm shadow-sm">
-              ✨ תקין!
-            </button>
-            <button type="button" id="poopSoftBtn" class="btn-bouncy w-full py-1.5 rounded-xl bg-[#FAF5FF] border border-[#E9D5FF] text-[#6D28D9] font-semibold text-xs">
-              ⚠️ קצת רך
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Sleep Card -->
-      <section class="card-soft rounded-3xl p-4">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-base font-extrabold text-[#2D241E] flex items-center gap-1.5">
-              <span>😴 שינה ומנוחה</span>
-            </h2>
-            <p class="text-xs text-[#8C735B]" id="sleepStatusText">נלה ערה כרגע</p>
-          </div>
-          <span id="sleepStatusBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309]">ערה 🐶</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" id="sleepBtn" class="btn-bouncy py-2.5 px-3 rounded-2xl bg-[#6366F1] hover:bg-[#4F46E5] text-white font-bold text-sm shadow-sm">
-            😴 הלכה לישון
-          </button>
-          <button type="button" id="wakeBtn" class="btn-bouncy py-2.5 px-3 rounded-2xl bg-[#F59E0B] hover:bg-[#D97706] text-white font-bold text-sm shadow-sm">
-            ☀️ קמה משינה
-          </button>
-        </div>
-      </section>
-
-      <!-- Today's Timeline -->
-      <section class="card-soft rounded-3xl p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-extrabold text-[#2D241E]">🕒 ציר הזמן של היום</h2>
-          <span class="text-xs font-semibold text-[#8C735B]" id="timelineCount">0 פעולות</span>
-        </div>
-        <div id="timelineList" class="space-y-2"></div>
-      </section>
-    </main>
-
-    <!-- TAB 2: VET & VACCINES -->
-    <main id="tab-vet" class="hidden space-y-4">
+    <!-- TAB 1: VET & VACCINES -->
+    <main id="tab-vet" class="space-y-4">
       <!-- Upcoming Vet Appointment -->
       <section id="vetUpcomingCard" class="card-soft rounded-3xl p-4 border-2 border-[#BAE6FD] bg-gradient-to-br from-white to-[#F0F9FF]">
         <div id="vetHasApptView">
@@ -387,9 +222,9 @@
             <div class="flex items-center gap-2.5">
               <div class="w-12 h-12 rounded-2xl bg-[#5CA9FF] text-white flex items-center justify-center text-2xl shadow-sm">🩺</div>
               <div>
-                <span class="inline-block text-[11px] font-bold bg-[#DBEAFE] text-[#1D4ED8] px-2 py-0.5 rounded-full mb-1" id="vetStatusBadge">תור קרוב</span>
+                <span class="inline-block text-[11px] font-bold bg-[#DBEAFE] text-[#1D4ED8] px-2 py-0.5 rounded-full mb-1" id="vetStatusBadge">תור קרוב לוטרינר</span>
                 <span class="inline-block text-[11px] font-semibold text-[#64748B] mr-1" id="vetAgeLabel">נולדה 09.10.2026</span>
-                <h2 class="text-lg font-extrabold text-[#2D241E]" id="vetDoctorDisplay">דר׳ פצ׳ו</h2>
+                <h2 class="text-lg font-extrabold text-[#2D241E]" id="vetDoctorDisplay">דר׳ פצ׳ו (הוד השרון)</h2>
               </div>
             </div>
             <button type="button" id="editVetBtn" class="btn-bouncy text-xs font-bold px-3 py-1.5 rounded-xl bg-white border border-[#BAE6FD] text-[#0369A1]">
@@ -400,11 +235,11 @@
           <div class="bg-white/80 rounded-2xl p-3 space-y-1.5 text-sm border border-[#E0F2FE]">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[#64748B] font-medium">תאריך ושעה:</span>
-              <span class="font-bold text-[#1E293B] text-left" id="vetDateTimeDisplay">היום, 04.12.2026 (הזינו שעה)</span>
+              <span class="font-bold text-[#1E293B] text-left" id="vetDateTimeDisplay">טרם נקבעה שעה</span>
             </div>
             <div class="flex items-center justify-between gap-2">
               <span class="text-[#64748B] font-medium">מטרת הביקור:</span>
-              <span class="font-bold text-[#1E293B] text-left" id="vetNotesDisplay">בדיקה ראשונה לגורה + תכנית חיסונים</span>
+              <span class="font-bold text-[#1E293B] text-left" id="vetNotesDisplay">חיסון משושה שני</span>
             </div>
           </div>
 
@@ -416,11 +251,25 @@
         <div id="vetNoApptView" class="hidden text-center py-3">
           <div class="text-3xl mb-1">🩺</div>
           <h2 class="text-base font-extrabold text-[#2D241E] mb-1">אין תור קרוב לוטרינר</h2>
-          <p class="text-xs text-[#64748B] mb-3" id="vetLatestWeightText">לחצו כדי לקבוע את הביקור הבא של נלה</p>
+          <p class="text-xs text-[#64748B] mb-3">לחצו כדי לקבוע את הביקור הבא של נלה</p>
           <button type="button" id="newVetBtn" class="btn-bouncy w-full py-2.5 rounded-2xl bg-[#5CA9FF] hover:bg-[#4696F5] text-white font-bold text-sm shadow-sm">
             + קביעת תור חדש לוטרינר
           </button>
         </div>
+      </section>
+
+      <!-- Vaccines & Treatments Checklist -->
+      <section class="card-soft rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-[#2D241E]">💉 פנקס חיסונים וטיפולים</h2>
+            <p class="text-xs text-[#8C735B]" id="vaccineProgressLabel">3 מתוך 8 בוצעו</p>
+          </div>
+          <button type="button" id="addVaccineBtn" class="btn-bouncy text-xs font-bold px-3 py-1.5 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-[#15803D]">
+            + הוספה
+          </button>
+        </div>
+        <div id="vaccinesList" class="space-y-2"></div>
       </section>
 
       <!-- Vet History & Weight -->
@@ -428,13 +277,16 @@
         <div class="flex items-center justify-between mb-3">
           <div>
             <h2 class="text-base font-extrabold text-[#2D241E]">📋 היסטוריית ביקורים ומשקל</h2>
-            <p class="text-xs text-[#8C735B]" id="vetHistoryCount">אין ביקורים שהושלמו עדיין</p>
+            <p class="text-xs text-[#8C735B]" id="vetHistoryCount">ביקור אחד בהיסטוריה</p>
           </div>
-          <span id="latestWeightPill" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309]">⚖️ --</span>
+          <span id="latestWeightPill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309]">⚖️ 3.4 ק״ג</span>
         </div>
         <div id="vetHistoryList" class="space-y-2.5"></div>
       </section>
+    </main>
 
+    <!-- TAB 2: INSURANCE & MEDICAL SUMMARY -->
+    <main id="tab-info" class="hidden space-y-4">
       <!-- Private Insurance Card -->
       <section class="card-soft rounded-3xl p-4">
         <div class="flex items-center justify-between mb-2">
@@ -448,56 +300,38 @@
         <div class="rounded-2xl p-3 bg-[#FFFDF9] border border-[#F3E8D8] flex items-center justify-between gap-3">
           <div>
             <p class="text-sm font-bold text-[#2D241E]" id="insuranceProviderDisplay">טרם נבחרה חברת ביטוח</p>
-            <p class="text-xs text-[#8C735B]" id="insuranceNotesDisplay">בבדיקה — אפשר לשמור כאן את הפוליסה שתיבחר</p>
+            <p class="text-xs text-[#8C735B]" id="insuranceNotesDisplay">בבדיקה: חיותא / הפניקס Best Friends (לא מרפאט)</p>
           </div>
-          <span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0" id="insuranceStatusPill">בתכנון</span>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0 bg-[#FEF3C7] text-[#B45309]" id="insuranceStatusPill">בתכנון</span>
         </div>
       </section>
 
-      <!-- Vaccines & Treatments Checklist -->
+      <!-- Nala ID Card -->
       <section class="card-soft rounded-3xl p-4">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-base font-extrabold text-[#2D241E]">💉 פנקס חיסונים וטיפולים</h2>
-            <p class="text-xs text-[#8C735B]" id="vaccineProgressLabel">0 מתוך 6 בוצעו</p>
+        <h2 class="text-base font-extrabold text-[#2D241E] mb-2">🪪 תעודת זהות רפואית</h2>
+        <div class="space-y-2 text-xs">
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#FFFDF9] border border-[#F3E8D8]">
+            <span class="text-[#8C735B] font-semibold">תאריך לידה</span>
+            <span class="font-extrabold text-[#2D241E]">09.10.2026</span>
           </div>
-          <button type="button" id="addVaccineBtn" class="btn-bouncy text-xs font-bold px-3 py-1.5 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-[#15803D]">
-            + הוספה
-          </button>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#FFFDF9] border border-[#F3E8D8]">
+            <span class="text-[#8C735B] font-semibold">מספר שבב</span>
+            <span class="font-extrabold text-[#2D241E]" dir="ltr">993011200176611</span>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#FFFDF9] border border-[#F3E8D8]">
+            <span class="text-[#8C735B] font-semibold">וטרינר קבוע</span>
+            <span class="font-extrabold text-[#2D241E]">דר׳ פצ׳ו (הוד השרון)</span>
+          </div>
         </div>
-        <div id="vaccinesList" class="space-y-2"></div>
-      </section>
-    </main>
-
-    <!-- TAB 3: FAMILY BOARD -->
-    <main id="tab-family" class="hidden space-y-4">
-      <section class="card-soft rounded-3xl p-4">
-        <h2 class="text-base font-extrabold text-[#2D241E] mb-1">🏆 כוכבי הטיפול של המשפחה</h2>
-        <p class="text-xs text-[#8C735B] mb-3">כל האכלה, טיול או טיפול מזכים אתכם בכוכב!</p>
-        <div id="familyLeaderboard" class="space-y-2.5"></div>
       </section>
 
+      <!-- WhatsApp Medical Summary -->
       <section class="card-soft rounded-3xl p-4">
-        <div class="flex items-center justify-between mb-1">
-          <h2 class="text-base font-extrabold text-[#2D241E]">🔔 התראות Push לטלפון (ntfy)</h2>
-          <span id="ntfyBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#64748B]">לא מוגדר</span>
-        </div>
-        <p class="text-xs text-[#8C735B] mb-3">התקינו את אפליקציית <b>ntfy</b> בטלפונים, בחרו שם ערוץ סודי למשפחה והירשמו אליו — ותקבלו התראה בכל האכלה, פיפי, קקי או ביקור וטרינר.</p>
-        <div class="flex gap-2 mb-2">
-          <input id="ntfyTopicInput" type="text" placeholder="למשל: nala-gil-family-2026" class="flex-1 rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-xs font-semibold bg-white" dir="ltr" />
-          <button type="button" id="saveNtfyBtn" class="btn-bouncy px-4 py-2 rounded-xl bg-[#E8995E] text-white text-xs font-bold">שמירה</button>
-        </div>
-        <button type="button" id="testNtfyBtn" class="btn-bouncy w-full py-2 rounded-xl bg-[#FFF7EB] border border-[#F5DFC2] text-[#B45309] text-xs font-bold">
-          🔔 שליחת התראת בדיקה
-        </button>
-      </section>
-
-      <section class="card-soft rounded-3xl p-4">
-        <h2 class="text-base font-extrabold text-[#2D241E] mb-2">📲 סיכום מהיר לוואטסאפ המשפחתי</h2>
-        <p class="text-xs text-[#8C735B] mb-3">העתיקו בלחיצה אחת כדי לעדכן את יוליה, בל וליאו:</p>
+        <h2 class="text-base font-extrabold text-[#2D241E] mb-2">📲 סיכום רפואי מהיר לוואטסאפ</h2>
+        <p class="text-xs text-[#8C735B] mb-3">העתיקו בלחיצה אחת כדי לשתף את יוליה, בל, ליאו או את המרפאה:</p>
         <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3 text-xs text-[#334155] whitespace-pre-line font-medium mb-3" id="whatsappPreview"></div>
         <button type="button" id="copySummaryBtn" class="btn-bouncy w-full py-2.5 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-sm shadow-sm">
-          📋 העתקת סיכום יומי
+          📋 העתקת סיכום רפואי
         </button>
       </section>
     </main>
@@ -528,12 +362,6 @@
       { id: 'leo', name: 'ליאו', emoji: '👦🏻', color: '#5CA9FF' }
     ];
 
-    const MEALS = [
-      { id: 'morning', label: 'בוקר', grams: 50, icon: '🌅' },
-      { id: 'noon', label: 'צהריים', grams: 50, icon: '☀️' },
-      { id: 'evening', label: 'ערב', grams: 50, icon: '🌙' }
-    ];
-
     function localDateKey(d = new Date()) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -541,42 +369,53 @@
       return `${y}-${m}-${day}`;
     }
 
+    function todayFormatted() {
+      const now = new Date();
+      const months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+      const days = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+      return `יום ${days[now.getDay()]}, ${now.getDate()} ב${months[now.getMonth()]} ${now.getFullYear()}`;
+    }
+
+    const DEFAULT_VACCINES = [
+      { id: 'v1', name: 'תילוע ראשון (PYRATEL CO)', due: '30.10.2026', done: true, date: '30.10.2026', notes: 'בוצע בהצלחה' },
+      { id: 'v2', name: 'תילוע שני (PYRATEL CO)', due: '13.11.2026', done: true, date: '13.11.2026', notes: 'בוצע בהצלחה' },
+      { id: 'v3', name: 'משושה ראשון (VANGUARD PLUS 5 + Leptoferm C-I)', due: '23.11.2026', done: true, date: '23.11.2026', notes: 'בוצע אצל דר׳ פצ׳ו' },
+      { id: 'v4', name: 'משושה שני', due: '14.12.2026 – 21.12.2026', done: false, date: '', notes: 'מגיע השבוע!' },
+      { id: 'v5', name: 'משושה שלישי', due: 'אמצע ינואר 2027 (אחרי 09.01)', done: false, date: '', notes: '' },
+      { id: 'v6', name: 'חיסון כלבת ראשון', due: 'אמצע ינואר 2027 (אחרי 09.01)', done: false, date: '', notes: 'שבב 993011200176611 כבר קיים' },
+      { id: 'v7', name: 'טיפול פרעושים וקרציות', due: 'חודשי', done: false, date: '', notes: '' },
+      { id: 'v8', name: 'טיפול תולעת הפארק', due: 'לפי המלצת דר׳ פצ׳ו', done: false, date: '', notes: '' }
+    ];
+
     const DEFAULT_STATE = {
       activeUserId: 'dad',
-      activeTab: 'today',
-      selectedDate: localDateKey(),
+      activeTab: 'vet',
       soundEnabled: true,
-      ntfyTopic: '',
-      sleepStartTs: null,
-      sleepStartTime: '',
-      days: {},
       vet: {
-        doctor: 'דר׳ פצ׳ו',
-        date: '2026-12-04',
-        time: '16:30',
-        dateTime: '04.12.2026 בשעה 16:30',
-        notes: 'בדיקה ראשונה לגורה + תכנית חיסונים'
+        doctor: 'דר׳ פצ׳ו (הוד השרון)',
+        date: '2026-12-18',
+        time: '10:00',
+        dateTime: '18.12.2026 בשעה 10:00',
+        notes: 'חיסון משושה שני + בדיקת משקל'
       },
-      vetHistory: [],
+      vetHistory: [
+        {
+          id: 'vh-init-1',
+          doctor: 'דר׳ פצ׳ו (הוד השרון)',
+          dateTime: '04.12.2026',
+          weight: '3.4',
+          summary: 'בדיקה ראשונה לגורה. משקל תקין (3.4 ק״ג). לקבוע תור למשושה שני באמצע דצמבר.',
+          byUser: 'אבא'
+        }
+      ],
       insurance: {
         provider: 'טרם נבחרה חברת ביטוח',
-        notes: 'בבדיקה — אפשר לשמור כאן את הפוליסה שתיבחר',
+        notes: 'בבדיקה: חיותא / הפניקס Best Friends (לא מרפאט)',
         decided: false
       },
-      vaccines: [
-        { id: 'v1', name: 'משושה — מנה ראשונה', due: 'גיל 6–8 שבועות', done: false, date: '' },
-        { id: 'v2', name: 'תילוע ראשון', due: 'ביקור ראשון', done: false, date: '' },
-        { id: 'v3', name: 'משושה — מנה שנייה', due: '3–4 שבועות אחרי ראשונה', done: false, date: '' },
-        { id: 'v4', name: 'משושה — מנה שלישית', due: 'גיל 14–16 שבועות', done: false, date: '' },
-        { id: 'v5', name: 'חיסון כלבת + שבב', due: 'גיל 3 חודשים', done: false, date: '' },
-        { id: 'v6', name: 'טיפול פרעושים וקרציות', due: 'חודשי', done: false, date: '' }
-      ]
+      vaccines: DEFAULT_VACCINES
     };
 
-    // =========================================================
-    // הגדרת סנכרון משפחתי חי (Firebase)
-    // הדביקו כאן את הפרטים מהפרויקט שפתחתם ב-Firebase Console:
-    // =========================================================
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyClmCXfoWG-Edt4k0EfkFGnRt54jplMoq0",
       authDomain: "nala-62e23.firebaseapp.com",
@@ -587,7 +426,7 @@
       measurementId: "G-BL4VCK7BY7"
     };
 
-    const STORAGE_KEY = 'nala_puppy_app_v1';
+    const STORAGE_KEY = 'nala_vet_app_v2';
     let state = loadState();
     let audioCtx = null;
     let db = null;
@@ -622,8 +461,8 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           const merged = { ...DEFAULT_STATE, ...parsed };
-          if (!merged.days) merged.days = {};
-          if (!merged.selectedDate) merged.selectedDate = localDateKey();
+          if (!Array.isArray(merged.vaccines) || merged.vaccines.length === 0) merged.vaccines = DEFAULT_VACCINES;
+          if (!Array.isArray(merged.vetHistory)) merged.vetHistory = DEFAULT_STATE.vetHistory;
           if (savedUser) merged.activeUserId = savedUser;
           return merged;
         }
@@ -633,20 +472,8 @@
       return def;
     }
 
-    function getDayData(dateKey = state.selectedDate) {
-      if (!state.days) state.days = {};
-      if (!state.days[dateKey]) {
-        state.days[dateKey] = { mealsDone: {}, extraGrams: 0, events: [] };
-      }
-      return state.days[dateKey];
-    }
-
     function getSharedPayload() {
       return {
-        ntfyTopic: state.ntfyTopic || '',
-        sleepStartTs: state.sleepStartTs || null,
-        sleepStartTime: state.sleepStartTime || '',
-        days: state.days,
         vet: state.vet,
         vetHistory: state.vetHistory || [],
         insurance: state.insurance,
@@ -660,7 +487,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
       if (!skipRemote && sharedDocRef) {
-        sharedDocRef.set(getSharedPayload()).catch((err) => {
+        sharedDocRef.set(getSharedPayload(), { merge: true }).catch((err) => {
           setSyncPill('⚠️ שגיאת שמירה: ' + (err && err.code ? err.code : 'לא נשמר'), 'bg-[#FEE2E2] text-[#B91C1C]');
         });
       }
@@ -675,7 +502,7 @@
 
     function initFirebaseSync() {
       if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId) {
-        setSyncPill('💾 מצב מקומי (טרם חובר Firebase)', 'bg-[#FEF3C7] text-[#B45309]');
+        setSyncPill('💾 מצב מקומי', 'bg-[#FEF3C7] text-[#B45309]');
         return;
       }
       if (typeof firebase === 'undefined') {
@@ -690,46 +517,18 @@
         sharedDocRef = db.collection('nala_family').doc('shared_state');
         setSyncPill('🔄 מתחבר...', 'bg-[#E0F2FE] text-[#0369A1]');
 
-        sharedDocRef.onSnapshot({ includeMetadataChanges: true }, (doc) => {
-          if (doc.metadata && doc.metadata.fromCache) {
-            setSyncPill('🟡 ממתין לחיבור שרת...', 'bg-[#FEF3C7] text-[#B45309]');
-          } else {
-            setSyncPill('🟢 מסונכרן בלייב', 'bg-[#DCFCE7] text-[#15803D]');
-          }
+        sharedDocRef.onSnapshot((doc) => {
+          setSyncPill('🟢 מסונכרן בלייב', 'bg-[#DCFCE7] text-[#15803D]');
           if (doc.exists) {
             const data = doc.data();
-            if (data.days && typeof data.days === 'object') {
-              state.days = data.days;
-            } else {
-              // Migrate older flat structure into today's date bucket
-              const tk = localDateKey();
-              state.days = {};
-              state.days[tk] = {
-                mealsDone: data.mealsDone || {},
-                extraGrams: data.extraGrams || 0,
-                events: Array.isArray(data.events) ? data.events : []
-              };
-            }
-            const prevTopTs = getDayData(localDateKey()).events[0]?.ts || 0;
-            if (typeof data.ntfyTopic === 'string') state.ntfyTopic = data.ntfyTopic;
-            state.sleepStartTs = data.sleepStartTs || null;
-            state.sleepStartTime = data.sleepStartTime || '';
             if (data.vet !== undefined) state.vet = data.vet;
-            if (Array.isArray(data.vetHistory)) state.vetHistory = data.vetHistory;
+            if (Array.isArray(data.vetHistory) && data.vetHistory.length > 0) state.vetHistory = data.vetHistory;
             if (data.insurance) state.insurance = data.insurance;
-            if (Array.isArray(data.vaccines)) state.vaccines = data.vaccines;
-            const newTop = getDayData(localDateKey()).events[0];
-            if (newTop && newTop.ts > prevTopTs && prevTopTs > 0 && newTop.userId !== state.activeUserId) {
-              const u = getUser(newTop.userId);
-              playChime('pop');
-              showToast(`${u.emoji} ${u.name}: ${newTop.label} (${newTop.detail})`);
-            }
+            if (Array.isArray(data.vaccines) && data.vaccines.length > 0) state.vaccines = data.vaccines;
             saveState(true);
             renderAll();
           } else {
-            sharedDocRef.set(getSharedPayload()).catch((err) => {
-              setSyncPill('⚠️ שגיאת שמירה: ' + (err && err.code ? err.code : 'לא נשמר'), 'bg-[#FEE2E2] text-[#B91C1C]');
-            });
+            sharedDocRef.set(getSharedPayload(), { merge: true }).catch(() => {});
           }
         }, () => {
           setSyncPill('⚠️ אין הרשאת כתיבה ב-Firestore', 'bg-[#FEE2E2] text-[#B91C1C]');
@@ -741,11 +540,6 @@
 
     function getUser(id) {
       return FAMILY.find(f => f.id === id) || FAMILY[0];
-    }
-
-    function nowTimeStr() {
-      const d = new Date();
-      return d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
     }
 
     function playChime(type = 'pop') {
@@ -791,16 +585,16 @@
       window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
     }
 
-    function triggerMascotReaction(mode, message) {
+    function triggerMascotReaction(message) {
       const svg = document.getElementById('nalaSvg');
       const tail = document.getElementById('nalaTail');
       const speech = document.getElementById('mascotSpeech');
       const container = document.getElementById('floatingReactions');
 
       speech.textContent = message;
-      svg.classList.remove('mascot-happy', 'mascot-chew');
+      svg.classList.remove('mascot-happy');
       void svg.offsetWidth;
-      svg.classList.add(mode === 'food' ? 'mascot-chew' : 'mascot-happy');
+      svg.classList.add('mascot-happy');
 
       tail.classList.remove('tail-wag');
       tail.classList.add('tail-wag-fast');
@@ -809,8 +603,7 @@
         tail.classList.add('tail-wag');
       }, 1800);
 
-      const icons = mode === 'food' ? ['🍖', '💛', '😋'] : ['🐾', '✨', '💙'];
-      icons.forEach((ic, i) => {
+      ['🩺', '✨', '💛'].forEach((ic, i) => {
         const span = document.createElement('span');
         span.textContent = ic;
         span.className = 'float-heart absolute text-lg';
@@ -821,52 +614,25 @@
       });
     }
 
-    function addEvent(type, label, detail) {
-      const user = getUser(state.activeUserId);
-      const day = getDayData();
-      day.events.unshift({
-        id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        type,
-        label,
-        detail,
-        userId: user.id,
-        time: nowTimeStr(),
-        ts: Date.now()
-      });
-      saveState();
-      renderAll();
-      sendNtfyPush(`${user.name}: ${label} — ${detail}`);
-    }
-
-    function sendNtfyPush(message) {
-      const topic = (state.ntfyTopic || '').trim();
-      if (!topic) return;
-      try {
-        fetch('https://ntfy.sh/' + encodeURIComponent(topic), {
-          method: 'POST',
-          headers: { 'Title': 'Nala Puppy App' },
-          body: message
-        }).catch(() => {});
-      } catch (e) {}
-    }
-
-    function totalFoodGrams(dateKey = state.selectedDate) {
-      const day = getDayData(dateKey);
-      let total = day.extraGrams || 0;
-      MEALS.forEach(m => {
-        if (day.mealsDone && day.mealsDone[m.id]) total += m.grams;
-      });
-      return total;
-    }
-
-    function minutesAgoText(ts) {
-      if (!ts) return 'טרם סומן';
-      const mins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
-      if (mins === 0) return 'ממש עכשיו';
-      if (mins === 1) return 'לפני דקה';
-      if (mins < 60) return `לפני ${mins} דקות`;
-      const hrs = Math.floor(mins / 60);
-      return `לפני ${hrs} שעות`;
+    function updateNalaAge() {
+      const birth = new Date(2026, 9, 9);
+      const now = new Date();
+      const diffDays = Math.max(0, Math.floor((now - birth) / 86400000));
+      let ageText = '';
+      if (diffDays < 120) {
+        const weeks = Math.floor(diffDays / 7);
+        ageText = weeks === 1 ? 'בת שבוע' : `בת ${weeks} שבועות`;
+      } else if (diffDays < 365) {
+        const months = Math.floor(diffDays / 30);
+        ageText = `בת ${months} חודשים`;
+      } else {
+        const years = Math.floor(diffDays / 365);
+        ageText = years === 1 ? 'בת שנה' : `בת ${years} שנים`;
+      }
+      const badge = document.getElementById('nalaAgeBadge');
+      if (badge) badge.textContent = ageText;
+      const vetLbl = document.getElementById('vetAgeLabel');
+      if (vetLbl) vetLbl.textContent = `${ageText} • נולדה 09.10.2026`;
     }
 
     function renderFamilySwitcher() {
@@ -903,146 +669,6 @@
       });
     }
 
-    function renderFoodSection() {
-      const total = totalFoodGrams();
-      const pct = Math.min(100, Math.round((total / 150) * 100));
-      document.getElementById('foodProgressBar').style.width = pct + '%';
-      document.getElementById('pillFood').textContent = `🍖 ${total} / 150 גרם`;
-
-      const bowlFill = document.getElementById('bowlFillRect');
-      const h = Math.round((pct / 100) * 26);
-      bowlFill.setAttribute('height', h);
-      bowlFill.setAttribute('y', 48 - h);
-
-      const day = getDayData();
-      const container = document.getElementById('mealButtonsContainer');
-      container.innerHTML = MEALS.map(meal => {
-        const record = day.mealsDone[meal.id];
-        const done = Boolean(record);
-        const byUser = done ? getUser(record.userId).name : '';
-        return `
-          <button
-            type="button"
-            data-meal-id="${meal.id}"
-            class="btn-bouncy p-2.5 rounded-2xl border-2 text-center transition-all ${
-              done
-                ? 'bg-[#ECFDF5] border-[#34D399] text-[#065F46]'
-                : 'bg-[#FFFDF9] border-[#F3E8D8] hover:border-[#E8995E] text-[#2D241E]'
-            }"
-          >
-            <div class="text-lg mb-0.5">${done ? '✅' : meal.icon}</div>
-            <div class="text-xs font-extrabold">${meal.label}</div>
-            <div class="text-[11px] font-semibold opacity-80">${done ? `${byUser} • ${record.time}` : `${meal.grams} גרם`}</div>
-          </button>
-        `;
-      }).join('');
-
-      container.querySelectorAll('button[data-meal-id]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const mealId = btn.dataset.mealId;
-          const meal = MEALS.find(m => m.id === mealId);
-          const curDay = getDayData();
-          if (curDay.mealsDone[mealId]) {
-            delete curDay.mealsDone[mealId];
-            saveState();
-            renderAll();
-            showToast(`בוטל סימון ארוחת ${meal.label}`);
-          } else {
-            const user = getUser(state.activeUserId);
-            curDay.mealsDone[mealId] = { userId: user.id, time: nowTimeStr() };
-            playChime('success');
-            fireConfetti();
-            triggerMascotReaction('food', `יאמי! תודה ${user.name} על ארוחת ה${meal.label} (50 גרם טחון) 😋`);
-            addEvent('food', `ארוחת ${meal.label} (50 גרם טחון)`, 'אכלה הכל!');
-          }
-        });
-      });
-    }
-
-    function renderSleepSection() {
-      const badge = document.getElementById('sleepStatusBadge');
-      const txt = document.getElementById('sleepStatusText');
-      if (!badge || !txt) return;
-      if (state.sleepStartTs) {
-        badge.textContent = 'ישנה 😴';
-        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-[#E0E7FF] text-[#4338CA]';
-        const mins = Math.max(0, Math.floor((Date.now() - state.sleepStartTs) / 60000));
-        const dur = mins < 60 ? `${mins} דקות` : `${Math.floor(mins / 60)} שעות ו־${mins % 60} דק׳`;
-        txt.textContent = `נרדמה ב־${state.sleepStartTime} (ישנה ${dur})`;
-      } else {
-        badge.textContent = 'ערה 🐶';
-        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309]';
-        const day = getDayData();
-        const lastWake = day.events.find(e => e.type === 'wake');
-        txt.textContent = lastWake ? `קמה לאחרונה ב־${lastWake.time} (${lastWake.detail})` : 'נלה ערה כרגע';
-      }
-    }
-
-    function renderPottyAndTimeline() {
-      const day = getDayData();
-      const peeEvents = day.events.filter(e => e.type === 'pee');
-      const poopEvents = day.events.filter(e => e.type === 'poop');
-
-      document.getElementById('pillPee').textContent = `💧 ${peeEvents.length} פיפי`;
-      document.getElementById('pillPoop').textContent = `💩 ${poopEvents.length} קקי`;
-
-      if (peeEvents.length > 0) {
-        const last = peeEvents[0];
-        document.getElementById('peeTimer').textContent = minutesAgoText(last.ts);
-        document.getElementById('peeLastWho').textContent = `${getUser(last.userId).name} • ${last.detail} (${last.time})`;
-      } else {
-        document.getElementById('peeTimer').textContent = 'טרם סומן';
-        document.getElementById('peeLastWho').textContent = 'לחצו לסימון יציאה';
-      }
-
-      if (poopEvents.length > 0) {
-        const last = poopEvents[0];
-        document.getElementById('poopTimer').textContent = minutesAgoText(last.ts);
-        document.getElementById('poopLastWho').textContent = `${getUser(last.userId).name} • ${last.detail} (${last.time})`;
-      } else {
-        document.getElementById('poopTimer').textContent = 'טרם סומן';
-        document.getElementById('poopLastWho').textContent = 'לחצו לסימון יציאה';
-      }
-
-      const list = document.getElementById('timelineList');
-      document.getElementById('timelineCount').textContent = `${day.events.length} פעולות`;
-
-      if (day.events.length === 0) {
-        list.innerHTML = `
-          <div class="text-center py-6 text-xs text-[#8C735B] bg-[#FFFDF9] rounded-2xl border border-dashed border-[#E5D5C3]">
-            עדיין לא נרשמו פעולות היום — לחצו על הכפתורים למעלה כשנלה אוכלת או יוצאת 🐾
-          </div>
-        `;
-        return;
-      }
-
-      const iconMap = { food: '🍽️', water: '💧', pee: '🌳', poop: '💩', vet: '🩺', sleep: '😴', wake: '☀️' };
-      list.innerHTML = day.events.map(ev => {
-        const u = getUser(ev.userId);
-        return `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#FFFDF9] border border-[#F3E8D8] pop-in">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-lg shrink-0">${iconMap[ev.type] || '🐾'}</span>
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-[#2D241E] truncate">${ev.label}</div>
-                <div class="text-[11px] text-[#8C735B]">${u.emoji} ${u.name} • ${ev.detail} • ${ev.time}</div>
-              </div>
-            </div>
-            <button type="button" data-del-id="${ev.id}" class="text-xs text-[#B8A38E] hover:text-[#EF4444] px-2 py-1" title="מחיקה">✕</button>
-          </div>
-        `;
-      }).join('');
-
-      list.querySelectorAll('button[data-del-id]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          getDayData().events = getDayData().events.filter(e => e.id !== btn.dataset.delId);
-          saveState();
-          renderAll();
-          showToast('הרשומה הוסרה');
-        });
-      });
-    }
-
     function renderVetTab() {
       const hasAppt = Boolean(state.vet && state.vet.doctor);
       document.getElementById('vetHasApptView').classList.toggle('hidden', !hasAppt);
@@ -1050,8 +676,8 @@
 
       if (hasAppt) {
         document.getElementById('vetDoctorDisplay').textContent = state.vet.doctor;
-        document.getElementById('vetDateTimeDisplay').textContent = state.vet.dateTime;
-        document.getElementById('vetNotesDisplay').textContent = state.vet.notes;
+        document.getElementById('vetDateTimeDisplay').textContent = state.vet.dateTime || 'טרם נקבעה שעה';
+        document.getElementById('vetNotesDisplay').textContent = state.vet.notes || 'ביקור מעקב';
         document.getElementById('completeVetBtn').textContent = `✅ סיימנו את הביקור אצל ${state.vet.doctor}`;
       }
 
@@ -1059,13 +685,16 @@
       const histCount = document.getElementById('vetHistoryCount');
       const histList = document.getElementById('vetHistoryList');
       const weightPill = document.getElementById('latestWeightPill');
+      const topWeightPill = document.getElementById('pillWeight');
       const latestWithWeight = hist.find(h => h.weight && String(h.weight).trim() !== '');
 
       if (latestWithWeight) {
         weightPill.textContent = `⚖️ משקל אחרון: ${latestWithWeight.weight} ק״ג`;
         weightPill.classList.remove('hidden');
+        topWeightPill.textContent = `⚖️ ${latestWithWeight.weight} ק״ג`;
       } else {
         weightPill.classList.add('hidden');
+        topWeightPill.textContent = '⚖️ --';
       }
 
       histCount.textContent = hist.length === 0 ? 'אין ביקורים שהושלמו עדיין' : `${hist.length} ביקורים בהיסטוריה`;
@@ -1092,11 +721,97 @@
             state.vetHistory = (state.vetHistory || []).filter(h => h.id !== btn.dataset.delVetId);
             saveState();
             renderVetTab();
+            renderInfoTab();
             showToast('הביקור הוסר מההיסטוריה');
           });
         });
       }
 
+      const doneCount = state.vaccines.filter(v => v.done).length;
+      document.getElementById('vaccineProgressLabel').textContent = `${doneCount} מתוך ${state.vaccines.length} בוצעו`;
+      document.getElementById('pillVaccines').textContent = `💉 ${doneCount} / ${state.vaccines.length} בוצעו`;
+
+      const vList = document.getElementById('vaccinesList');
+      vList.innerHTML = state.vaccines.map(v => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border-2 transition-all ${
+          v.done ? 'bg-[#F0FDF4] border-[#86EFAC]' : 'bg-[#FFFDF9] border-[#F3E8D8]'
+        }">
+          <button type="button" data-toggle-vac-id="${v.id}" class="btn-bouncy flex items-center gap-2.5 text-right flex-1 min-w-0">
+            <span class="text-lg shrink-0">${v.done ? '✅' : '⬜'}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold ${v.done ? 'text-[#166534] line-through' : 'text-[#2D241E]'}">${v.name}</div>
+              <div class="text-[11px] text-[#8C735B]">
+                ${v.done && v.date ? `בוצע ב־${v.date}` : `מועד: ${v.due}`}${v.notes ? ` • ${v.notes}` : ''}
+              </div>
+            </div>
+          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-edit-vac-id="${v.id}" class="text-xs px-2 py-1 rounded-lg bg-white border border-[#E2E8F0] text-[#64748B]" title="עריכה">✏️</button>
+          </div>
+        </div>
+      `).join('');
+
+      vList.querySelectorAll('button[data-toggle-vac-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const vac = state.vaccines.find(x => x.id === btn.dataset.toggleVacId);
+          if (!vac) return;
+          vac.done = !vac.done;
+          if (vac.done && !vac.date) {
+            const now = new Date();
+            const d = String(now.getDate()).padStart(2, '0');
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            vac.date = `${d}.${m}.${now.getFullYear()}`;
+          } else if (!vac.done) {
+            vac.date = '';
+          }
+          if (vac.done) {
+            playChime('success');
+            fireConfetti();
+            triggerMascotReaction(`כל הכבוד! סומן "${vac.name}" 💉✨`);
+          }
+          saveState();
+          renderVetTab();
+          renderInfoTab();
+        });
+      });
+
+      vList.querySelectorAll('button[data-edit-vac-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const vac = state.vaccines.find(x => x.id === btn.dataset.editVacId);
+          if (!vac) return;
+          openModal('עריכת חיסון / טיפול', `
+            <div>
+              <label class="block text-xs font-bold text-[#7A624B] mb-1">שם החיסון / טיפול</label>
+              <input name="name" value="${vac.name}" required class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#7A624B] mb-1">מועד מומלץ / תאריך יעד</label>
+              <input name="due" value="${vac.due || ''}" class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#7A624B] mb-1">תאריך ביצוע (אם בוצע)</label>
+              <input name="date" value="${vac.date || ''}" placeholder="למשל: 15.12.2026" class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#7A624B] mb-1">הערות (חומר / אצווה)</label>
+              <input name="notes" value="${vac.notes || ''}" class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
+            </div>
+          `, (fd) => {
+            vac.name = fd.get('name').trim();
+            vac.due = fd.get('due').trim() || 'לפי המלצת וטרינר';
+            vac.date = fd.get('date').trim();
+            vac.notes = fd.get('notes').trim();
+            if (vac.date) vac.done = true;
+            saveState();
+            renderVetTab();
+            renderInfoTab();
+            showToast('הטיפול עודכן');
+          });
+        });
+      });
+    }
+
+    function renderInfoTab() {
       document.getElementById('insuranceProviderDisplay').textContent = state.insurance.provider;
       document.getElementById('insuranceNotesDisplay').textContent = state.insurance.notes;
       const insPill = document.getElementById('insuranceStatusPill');
@@ -1108,108 +823,26 @@
         insPill.className = 'text-xs font-bold px-2.5 py-1 rounded-full shrink-0 bg-[#FEF3C7] text-[#B45309]';
       }
 
-      const doneCount = state.vaccines.filter(v => v.done).length;
-      document.getElementById('vaccineProgressLabel').textContent = `${doneCount} מתוך ${state.vaccines.length} בוצעו`;
+      const hist = state.vetHistory || [];
+      const latestW = hist.find(h => h.weight)?.weight || '--';
+      const doneVacs = state.vaccines.filter(v => v.done).map(v => `✅ ${v.name} (${v.date || 'בוצע'})`);
+      const nextVac = state.vaccines.find(v => !v.done);
 
-      const vList = document.getElementById('vaccinesList');
-      vList.innerHTML = state.vaccines.map(v => `
-        <button
-          type="button"
-          data-vac-id="${v.id}"
-          class="btn-bouncy w-full flex items-center justify-between gap-2 p-3 rounded-2xl border-2 text-right transition-all ${
-            v.done
-              ? 'bg-[#F0FDF4] border-[#86EFAC]'
-              : 'bg-[#FFFDF9] border-[#F3E8D8] hover:border-[#5CA9FF]'
-          }"
-        >
-          <div class="flex items-center gap-2.5">
-            <span class="text-lg">${v.done ? '✅' : '⬜'}</span>
-            <div>
-              <div class="text-xs font-extrabold ${v.done ? 'text-[#166534] line-through' : 'text-[#2D241E]'}">${v.name}</div>
-              <div class="text-[11px] text-[#8C735B]">${v.done && v.date ? `בוצע ב־${v.date}` : v.due}</div>
-            </div>
-          </div>
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${v.done ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#F1F5F9] text-[#64748B]'}">
-            ${v.done ? 'בוצע' : 'ממתין'}
-          </span>
-        </button>
-      `).join('');
-
-      vList.querySelectorAll('button[data-vac-id]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const vac = state.vaccines.find(x => x.id === btn.dataset.vacId);
-          vac.done = !vac.done;
-          vac.date = vac.done ? '04.12.2026' : '';
-          if (vac.done) {
-            playChime('success');
-            fireConfetti();
-          }
-          saveState();
-          renderVetTab();
-        });
-      });
-    }
-
-    function renderFamilyTab() {
-      const day = getDayData();
-      const counts = {};
-      FAMILY.forEach(f => counts[f.id] = 0);
-      day.events.forEach(e => {
-        if (counts[e.userId] !== undefined) counts[e.userId]++;
-      });
-
-      const sorted = [...FAMILY].sort((a, b) => counts[b.id] - counts[a.id]);
-      const board = document.getElementById('familyLeaderboard');
-      board.innerHTML = sorted.map((m, idx) => {
-        const stars = counts[m.id];
-        return `
-          <div class="flex items-center justify-between p-3 rounded-2xl bg-[#FFFDF9] border border-[#F3E8D8]">
-            <div class="flex items-center gap-2.5">
-              <span class="text-sm font-extrabold text-[#8C735B] w-5">${idx === 0 && stars > 0 ? '👑' : (idx + 1) + '.'}</span>
-              <span class="text-2xl">${m.emoji}</span>
-              <div>
-                <div class="text-sm font-extrabold text-[#2D241E]">${m.name}</div>
-                <div class="text-[11px] text-[#8C735B]">${stars === 0 ? 'מחכה למשימה הראשונה' : `${stars} פעולות טיפול היום`}</div>
-              </div>
-            </div>
-            <div class="text-sm font-extrabold text-[#D97706] bg-[#FEF3C7] px-3 py-1 rounded-full">
-              ⭐ ${stars}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const peeCount = day.events.filter(e => e.type === 'pee').length;
-      const poopCount = day.events.filter(e => e.type === 'poop').length;
       const summary = [
-        `🐾 עדכון יומי על נלה (04.12):`,
-        `🍽️ אוכל טחון: ${totalFoodGrams()} מתוך 150 גרם`,
-        `💧 פיפי: ${peeCount} | 💩 קקי: ${poopCount}`,
-        state.vet ? `🩺 תור קרוב לוטרינר: ${state.vet.doctor} (${state.vet.dateTime})` : `🩺 אין תור קרוב לוטרינר`
-      ].join('\n');
+        `🐾 פנקס רפואי — נלה (ביגל, נולדה 09.10.2026)`,
+        `🔖 שבב: 993011200176611 | ⚖️ משקל אחרון: ${latestW} ק״ג`,
+        state.vet ? `🩺 תור קרוב: ${state.vet.doctor} — ${state.vet.dateTime}` : `🩺 אין תור קרוב מתוכנן`,
+        nextVac ? `⏳ טיפול הבא: ${nextVac.name} (${nextVac.due})` : `🎉 כל החיסונים ברשימה בוצעו!`,
+        doneVacs.length ? `\nחיסונים שבוצעו:\n${doneVacs.join('\n')}` : ''
+      ].filter(Boolean).join('\n');
       document.getElementById('whatsappPreview').textContent = summary;
-
-      const ntfyInput = document.getElementById('ntfyTopicInput');
-      const ntfyBadge = document.getElementById('ntfyBadge');
-      if (ntfyInput && document.activeElement !== ntfyInput) {
-        ntfyInput.value = state.ntfyTopic || '';
-      }
-      if (ntfyBadge) {
-        if (state.ntfyTopic) {
-          ntfyBadge.textContent = 'פעיל 🔔';
-          ntfyBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D]';
-        } else {
-          ntfyBadge.textContent = 'לא מוגדר';
-          ntfyBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#64748B]';
-        }
-      }
     }
 
     function applyTabUI(tabId) {
-      const validTab = ['today', 'vet', 'family'].includes(tabId) ? tabId : 'today';
+      const validTab = ['vet', 'info'].includes(tabId) ? tabId : 'vet';
       state.activeTab = validTab;
 
-      ['today', 'vet', 'family'].forEach(t => {
+      ['vet', 'info'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== validTab);
       });
 
@@ -1219,8 +852,6 @@
           ? 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-[#E8995E] text-white shadow'
           : 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-[#7A624B] hover:bg-[#FFF7EB]';
       });
-
-      document.getElementById('vetBadge').classList.toggle('hidden', validTab !== 'vet');
     }
 
     function switchTab(tabId) {
@@ -1242,184 +873,6 @@
       };
     }
 
-    function updateNalaAge() {
-      const birth = new Date(2026, 9, 9); // 09.10.2026
-      const now = new Date();
-      const diffDays = Math.max(0, Math.floor((now - birth) / 86400000));
-      let ageText = '';
-      if (diffDays < 120) {
-        const weeks = Math.floor(diffDays / 7);
-        ageText = weeks === 1 ? 'בת שבוע' : `בת ${weeks} שבועות`;
-      } else if (diffDays < 365) {
-        const months = Math.floor(diffDays / 30);
-        ageText = `בת ${months} חודשים`;
-      } else {
-        const years = Math.floor(diffDays / 365);
-        ageText = years === 1 ? 'בת שנה' : `בת ${years} שנים`;
-      }
-      const badge = document.getElementById('nalaAgeBadge');
-      if (badge) badge.textContent = ageText;
-      const vetLbl = document.getElementById('vetAgeLabel');
-      if (vetLbl) vetLbl.textContent = `${ageText} • נולדה 09.10.2026`;
-    }
-
-    function formatHebrewDate(dateStr) {
-      const todayStr = localDateKey();
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const yest = new Date();
-      yest.setDate(yest.getDate() - 1);
-      const months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
-      const days = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
-      const datePart = `${d} ב${months[m - 1]}`;
-      if (dateStr === todayStr) return `היום • ${datePart}`;
-      if (dateStr === localDateKey(yest)) return `אתמול • ${datePart}`;
-      return `יום ${days[dt.getDay()]} • ${datePart}`;
-    }
-
-    function renderDateBar() {
-      const todayStr = localDateKey();
-      const picker = document.getElementById('datePickerInput');
-      const lbl = document.getElementById('hebrewDateLabel');
-      const jumpBtn = document.getElementById('jumpTodayBtn');
-      const nextBtn = document.getElementById('nextDayBtn');
-      picker.value = state.selectedDate;
-      picker.max = todayStr;
-      if (lbl) lbl.textContent = formatHebrewDate(state.selectedDate);
-      const isToday = state.selectedDate === todayStr;
-      jumpBtn.classList.toggle('hidden', isToday);
-      nextBtn.disabled = isToday;
-    }
-
-    function shiftSelectedDate(deltaDays) {
-      const [y, m, d] = state.selectedDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d + deltaDays);
-      const nextKey = localDateKey(dt);
-      const todayStr = localDateKey();
-      if (nextKey > todayStr) return;
-      state.selectedDate = nextKey;
-      saveState(true);
-      renderAll();
-    }
-
-    function renderAll() {
-      updateNalaAge();
-      renderDateBar();
-      renderFamilySwitcher();
-      renderFoodSection();
-      renderSleepSection();
-      renderPottyAndTimeline();
-      renderVetTab();
-      renderFamilyTab();
-      applyTabUI(state.activeTab);
-    }
-
-    // Event Listeners
-    document.getElementById('prevDayBtn').addEventListener('click', () => shiftSelectedDate(-1));
-    document.getElementById('nextDayBtn').addEventListener('click', () => shiftSelectedDate(1));
-    document.getElementById('jumpTodayBtn').addEventListener('click', () => {
-      state.selectedDate = localDateKey();
-      saveState(true);
-      renderAll();
-    });
-    document.getElementById('datePickerInput').addEventListener('change', (e) => {
-      const val = e.target.value;
-      if (val) {
-        state.selectedDate = val > localDateKey() ? localDateKey() : val;
-        saveState(true);
-        renderAll();
-      }
-    });
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    document.getElementById('soundToggleBtn').addEventListener('click', () => {
-      state.soundEnabled = !state.soundEnabled;
-      document.getElementById('soundToggleBtn').textContent = state.soundEnabled ? '🔊' : '🔇';
-      saveState();
-      if (state.soundEnabled) playChime('pop');
-    });
-
-    document.getElementById('mascotContainer').addEventListener('click', () => {
-      playChime('pop');
-      triggerMascotReaction('happy', 'היי! איזה כיף שמלטפים אותי 🐾💛');
-    });
-
-    document.getElementById('nalaPhotoBtn').addEventListener('click', () => {
-      playChime('pop');
-      triggerMascotReaction('happy', 'וואף! זו התמונה שלי עם הצעצוע הוורוד 🎀');
-    });
-
-    document.getElementById('sleepBtn').addEventListener('click', () => {
-      const user = getUser(state.activeUserId);
-      state.sleepStartTs = Date.now();
-      state.sleepStartTime = nowTimeStr();
-      playChime('pop');
-      triggerMascotReaction('happy', `ששש... ${user.name} השכיב/ה את נלה לישון 💤`);
-      addEvent('sleep', 'הלכה לישון', `נרדמה ב־${state.sleepStartTime}`);
-    });
-
-    document.getElementById('wakeBtn').addEventListener('click', () => {
-      const user = getUser(state.activeUserId);
-      let detail = 'התעוררה מלאת אנרגיה!';
-      if (state.sleepStartTs) {
-        const mins = Math.max(1, Math.floor((Date.now() - state.sleepStartTs) / 60000));
-        detail = mins < 60 ? `ישנה ${mins} דקות` : `ישנה ${Math.floor(mins / 60)} שעות ו־${mins % 60} דק׳`;
-      }
-      state.sleepStartTs = null;
-      state.sleepStartTime = '';
-      playChime('success');
-      fireConfetti();
-      triggerMascotReaction('happy', `בוקר טוב! ${user.name} דיווח/ה שנלה קמה ☀️🐾`);
-      addEvent('wake', 'קמה משינה', detail);
-    });
-
-    document.getElementById('waterBtn').addEventListener('click', () => {
-      const user = getUser(state.activeUserId);
-      playChime('pop');
-      triggerMascotReaction('happy', `תודה ${user.name}! המים הטריים ממש מרעננים 💧`);
-      addEvent('water', 'מים טריים בקערה', 'הוחלפו מים');
-    });
-
-    document.getElementById('extra25Btn').addEventListener('click', () => {
-      const user = getUser(state.activeUserId);
-      getDayData().extraGrams = (getDayData().extraGrams || 0) + 25;
-      playChime('success');
-      triggerMascotReaction('food', `תודה ${user.name}! עוד 25 גרם אוכל טחון 😋`);
-      addEvent('food', 'תוספת אוכל (25 גרם טחון)', 'מנה קטנה');
-    });
-
-    document.getElementById('peeOutsideBtn').addEventListener('click', () => {
-      const user = getUser(state.activeUserId);
-      playChime('success');
-      fireConfetti();
-      triggerMascotReaction('happy', `יש! ${user.name} הוציא/ה אותי ועשיתי בחוץ 🌟`);
-      addEvent('pee', 'פיפי', 'בחוץ 🌳');
-    });
-
-    document.getElementById('peePadBtn').addEventListener('click', () => {
-      const user = getUser(state.activeUserId);
-      playChime('pop');
-      triggerMascotReaction('happy', `${user.name} סימן/ה פיפי בבית — פעם הבאה נספיק החוצה! 🐾`);
-      addEvent('pee', 'פיפי', 'על פד / בבית 🏠');
-    });
-
-    document.getElementById('poopNormalBtn').addEventListener('click', () => {
-      const user = getUser(state.activeUserId);
-      playChime('success');
-      fireConfetti();
-      triggerMascotReaction('happy', `הכל תקין! תודה ${user.name} על המעקב ✨`);
-      addEvent('poop', 'קקי', 'תקין ✨');
-    });
-
-    document.getElementById('poopSoftBtn').addEventListener('click', () => {
-      const user = getUser(state.activeUserId);
-      playChime('pop');
-      triggerMascotReaction('happy', 'נרשם למעקב — כדאי להזכיר לדר׳ פצ׳ו אם זה ממשיך 🩺');
-      addEvent('poop', 'קקי', 'קצת רך ⚠️');
-    });
-
     function formatVetDateTime(dateStr, timeStr) {
       if (!dateStr) return timeStr || '';
       const [y, m, d] = dateStr.split('-');
@@ -1428,13 +881,13 @@
     }
 
     function openVetAppointmentModal(isNew) {
-      const cur = state.vet || { doctor: 'דר׳ פצ׳ו', date: localDateKey(), time: '10:00', notes: '' };
+      const cur = state.vet || { doctor: 'דר׳ פצ׳ו (הוד השרון)', date: localDateKey(), time: '10:00', notes: '' };
       const defaultDate = cur.date || localDateKey();
       const defaultTime = cur.time || '10:00';
       openModal(isNew ? 'קביעת תור חדש לוטרינר' : 'עריכת תור לוטרינר', `
         <div>
           <label class="block text-xs font-bold text-[#7A624B] mb-1">שם הוטרינר</label>
-          <input name="doctor" value="${cur.doctor || ''}" placeholder="למשל: דר׳ פצ׳ו" required class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
+          <input name="doctor" value="${cur.doctor || ''}" placeholder="למשל: דר׳ פצ׳ו (הוד השרון)" required class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
@@ -1462,10 +915,54 @@
         };
         saveState();
         renderVetTab();
-        renderFamilyTab();
+        renderInfoTab();
         showToast(isNew ? 'התור החדש נשמר! 🩺' : 'פרטי התור עודכנו');
       });
     }
+
+    function renderAll() {
+      document.getElementById('todayDateLabel').textContent = todayFormatted();
+      updateNalaAge();
+      renderFamilySwitcher();
+      renderVetTab();
+      renderInfoTab();
+      applyTabUI(state.activeTab);
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundToggleBtn').textContent = state.soundEnabled ? '🔊' : '🔇';
+      saveState(true);
+      if (state.soundEnabled) playChime('pop');
+    });
+
+    document.getElementById('mascotContainer').addEventListener('click', () => {
+      playChime('pop');
+      triggerMascotReaction('וואף! אני גיבורה אצל דר׳ פצ׳ו 🩺💛');
+    });
+
+    document.getElementById('nalaPhotoBtn').addEventListener('click', () => {
+      playChime('pop');
+      triggerMascotReaction('הנה אני עם הצעצוע האהוב עליי 🐾');
+    });
+
+    document.getElementById('copyChipBtn').addEventListener('click', () => {
+      const chip = '993011200176611';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(chip).then(() => showToast('מספר השבב הועתק 📋')).catch(() => {
+          fallbackCopy(chip);
+          showToast('מספר השבב הועתק 📋');
+        });
+      } else {
+        fallbackCopy(chip);
+        showToast('מספר השבב הועתק 📋');
+      }
+    });
 
     document.getElementById('editVetBtn').addEventListener('click', () => openVetAppointmentModal(false));
     document.getElementById('newVetBtn').addEventListener('click', () => openVetAppointmentModal(true));
@@ -1477,7 +974,7 @@
       openModal(`סיכום ביקור — ${docName}`, `
         <div>
           <label class="block text-xs font-bold text-[#7A624B] mb-1">משקל של נלה בביקור (ק״ג)</label>
-          <input name="weight" type="text" inputmode="decimal" placeholder="למשל: 2.4" class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
+          <input name="weight" type="text" inputmode="decimal" placeholder="למשל: 4.1" class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-bold text-[#7A624B] mb-1">סיכום והמלצות הוטרינר</label>
@@ -1499,9 +996,10 @@
         state.vet = null;
         playChime('success');
         fireConfetti();
-        addEvent('vet', `ביקור אצל ${docName}`, weight ? `משקל ${weight} ק״ג` : 'הושלם ועבר להיסטוריה');
+        triggerMascotReaction(`ביקור מוצלח אצל ${docName}! נשמר בהיסטוריה 🩺✨`);
+        saveState();
         renderVetTab();
-        renderFamilyTab();
+        renderInfoTab();
         showToast('הביקור נשמר בהיסטוריה! אפשר לקבוע תור חדש');
       });
     });
@@ -1510,7 +1008,7 @@
       openModal('עדכון ביטוח פרטי', `
         <div>
           <label class="block text-xs font-bold text-[#7A624B] mb-1">חברת הביטוח</label>
-          <input name="provider" value="${state.insurance.decided ? state.insurance.provider : ''}" placeholder="למשל: חיותא / מרפאט / הפניקס" class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
+          <input name="provider" value="${state.insurance.decided ? state.insurance.provider : ''}" placeholder="למשל: חיותא / הפניקס Best Friends" class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-bold text-[#7A624B] mb-1">פרטים / מספר פוליסה</label>
@@ -1522,7 +1020,7 @@
         state.insurance.provider = prov || 'טרם נבחרה חברת ביטוח';
         state.insurance.notes = fd.get('notes').trim() || 'נשמר במערכת';
         saveState();
-        renderVetTab();
+        renderInfoTab();
         showToast('פרטי הביטוח עודכנו');
       });
     });
@@ -1537,16 +1035,22 @@
           <label class="block text-xs font-bold text-[#7A624B] mb-1">מתי אמור להתבצע</label>
           <input name="due" placeholder="למשל: בעוד חודש" class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
         </div>
+        <div>
+          <label class="block text-xs font-bold text-[#7A624B] mb-1">הערות</label>
+          <input name="notes" placeholder="אופציונלי" class="w-full rounded-xl border-2 border-[#F3E8D8] px-3 py-2 text-sm" />
+        </div>
       `, (fd) => {
         state.vaccines.push({
           id: 'v-' + Date.now(),
           name: fd.get('name').trim(),
           due: fd.get('due').trim() || 'לפי המלצת וטרינר',
           done: false,
-          date: ''
+          date: '',
+          notes: fd.get('notes').trim()
         });
         saveState();
         renderVetTab();
+        renderInfoTab();
         showToast('נוסף לפנקס החיסונים');
       });
     });
@@ -1555,27 +1059,9 @@
       document.getElementById('modalBackdrop').classList.add('hidden');
     });
 
-    document.getElementById('saveNtfyBtn').addEventListener('click', () => {
-      const val = document.getElementById('ntfyTopicInput').value.trim();
-      state.ntfyTopic = val;
-      saveState();
-      renderFamilyTab();
-      showToast(val ? 'ערוץ ההתראות נשמר!' : 'ההתראות הושבתו');
-    });
-
-    document.getElementById('testNtfyBtn').addEventListener('click', () => {
-      const topic = (state.ntfyTopic || '').trim();
-      if (!topic) {
-        showToast('הכניסו ושמרו קודם שם ערוץ סודי');
-        return;
-      }
-      sendNtfyPush('בדיקה מהיומן של נלה! הכל מחובר ועובד 🐾');
-      showToast('נשלחה התראת בדיקה ל-ntfy 🔔');
-    });
-
     document.getElementById('copySummaryBtn').addEventListener('click', () => {
       const text = document.getElementById('whatsappPreview').textContent;
-      const done = () => showToast('הסיכום הועתק! אפשר להדביק בוואטסאפ 📋');
+      const done = () => showToast('הסיכום הרפואי הועתק! 📋');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done).catch(() => {
           fallbackCopy(text);
@@ -1596,7 +1082,6 @@
       ta.remove();
     }
 
-    // Initialize
     document.getElementById('soundToggleBtn').textContent = state.soundEnabled ? '🔊' : '🔇';
     renderAll();
     initFirebaseSync();
